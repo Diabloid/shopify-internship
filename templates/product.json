@@ -12,16 +12,19 @@
     "main": {
       "type": "main-product",
       "blocks": {
-        "vendor": {
-          "type": "text",
-          "settings": {
-            "text": "{{ product.vendor }}",
-            "text_style": "uppercase"
-          }
+        "breadcrumbs": {
+          "type": "breadcrumbs",
+          "settings": {}
         },
         "title": {
           "type": "title",
           "settings": {}
+        },
+        "sku": {
+          "type": "sku",
+          "settings": {
+            "text_style": "body"
+          }
         },
         "price": {
           "type": "price",
@@ -31,86 +34,209 @@
           "type": "variant_picker",
           "settings": {
             "picker_type": "button",
-            "swatch_shape": "circle"
+            "swatch_shape": "circle",
+            "show_size_guide_links": true
           }
-        },
-        "quantity_selector": {
-          "type": "quantity_selector",
-          "settings": {}
         },
         "buy_buttons": {
           "type": "buy_buttons",
           "settings": {
             "show_dynamic_checkout": true,
-            "show_gift_card_recipient": true
+            "show_gift_card_recipient": false,
+            "show_physical_stores": false,
+            "show_wishlist_button": true
           }
         },
         "description": {
           "type": "description",
           "settings": {}
         },
-        "share": {
-          "type": "share",
+        "tab_details": {
+          "type": "collapsible_tab",
           "settings": {
-            "share_label": "Share"
+            "heading": "DETAILS",
+            "icon": "none",
+            "content": "",
+            "metafield_key": "custom.features",
+            "open_by_default": true
+          }
+        },
+        "tab_fabric": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "FABRIC",
+            "icon": "none",
+            "content": "",
+            "metafield_key": "custom.fabric",
+            "open_by_default": true
+          }
+        },
+        "tab_composition": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "COMPOSITION",
+            "icon": "none",
+            "content": "",
+            "metafield_key": "custom.composition",
+            "open_by_default": true
+          }
+        },
+        "tab_washing": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "WASHING METHOD",
+            "icon": "none",
+            "content": "",
+            "metafield_key": "custom.washing_method",
+            "open_by_default": true
+          }
+        },
+        "complete_look": {
+          "type": "complete_your_look",
+          "settings": {
+            "heading": "COMPLETE YOUR LOOK",
+            "collection": "best-sellers",
+            "visibility": "mobile_only"
           }
         }
       },
       "block_order": [
-        "vendor",
+        "breadcrumbs",
         "title",
+        "sku",
         "price",
         "variant_picker",
-        "quantity_selector",
         "buy_buttons",
         "description",
-        "share"
+        "tab_details",
+        "tab_fabric",
+        "tab_composition",
+        "tab_washing",
+        "complete_look"
       ],
       "settings": {
+        "figma_layout": true,
         "enable_sticky_info": true,
         "color_scheme": "scheme-1",
         "media_size": "large",
-        "constrain_to_viewport": true,
-        "media_fit": "contain",
-        "gallery_layout": "stacked",
+        "constrain_to_viewport": false,
+        "media_fit": "cover",
+        "gallery_layout": "columns",
         "mobile_thumbnails": "hide",
         "media_position": "left",
         "image_zoom": "lightbox",
-        "hide_variants": true,
+        "hide_variants": false,
         "enable_video_looping": false,
-        "padding_top": 36,
-        "padding_bottom": 12
+        "padding_top": 0,
+        "padding_bottom": 48
       }
     },
-    "disclosures": {
-      "type": "disclosures",
+    "promo_slider": {
+      "type": "main-banners",
+      "blocks": {
+        "slide_1": {
+          "type": "banner",
+          "settings": {
+            "fallback_collection": "new-arrived",
+            "eyebrow": "JUST IN",
+            "heading": "NEW ARRIVED",
+            "subheading": "FLATTERING LOOKS FOR EVERY OCCASION",
+            "button_label": "SHOP NOW",
+            "link": "shopify://collections/new-arrived",
+            "content_alignment": "right",
+            "overlay_opacity": 25
+          }
+        },
+        "slide_2": {
+          "type": "banner",
+          "settings": {
+            "fallback_collection": "best-sellers",
+            "eyebrow": "TRENDING NOW",
+            "heading": "BEST SELLERS",
+            "subheading": "ESSENTIAL PIECES FOR EVERY WARDROBE",
+            "button_label": "SHOP NOW",
+            "link": "shopify://collections/best-sellers",
+            "content_alignment": "right",
+            "overlay_opacity": 25
+          }
+        },
+        "slide_3": {
+          "type": "banner",
+          "settings": {
+            "fallback_collection": "jackets",
+            "eyebrow": "CURATED EDIT",
+            "heading": "OUTERWEAR",
+            "subheading": "TIMELESS LAYERS BUILT FOR COMFORT",
+            "button_label": "SHOP NOW",
+            "link": "shopify://collections/jackets",
+            "content_alignment": "right",
+            "overlay_opacity": 25
+          }
+        }
+      },
+      "block_order": [
+        "slide_1",
+        "slide_2",
+        "slide_3"
+      ],
       "settings": {
-        "padding_top": 36,
-        "padding_bottom": 0
+        "layout_mode": "slider",
+        "mobile_collage_single": false,
+        "use_h2_headings": true,
+        "slider_style": "showcase",
+        "desktop_height": 776,
+        "mobile_height": 460,
+        "show_arrows": true,
+        "show_dots": true,
+        "autoplay_seconds": 0
       }
     },
     "related-products": {
       "type": "related-products",
       "settings": {
-        "heading": "You may also like",
+        "heading": "YOU MAY ALSO LIKE",
         "heading_size": "h2",
-        "products_to_show": 4,
+        "products_to_show": 8,
         "columns_desktop": 4,
         "columns_mobile": "2",
         "color_scheme": "scheme-1",
         "image_ratio": "square",
         "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
+        "show_secondary_image": false,
+        "show_vendor": true,
         "show_rating": false,
-        "padding_top": 36,
-        "padding_bottom": 28
+        "show_swatches": true,
+        "fallback_collection": "best-sellers",
+        "padding_top": 64,
+        "padding_bottom": 64
+      }
+    },
+    "countdown_banner": {
+      "type": "promo-banner",
+      "settings": {
+        "background_color": "#1f727c",
+        "show_decorative_lines": true,
+        "eyebrow": "LIMITED TIME ONLY",
+        "heading": "SALE UP TO 40% OFF",
+        "button_label": "SHOP NOW",
+        "button_link": "shopify://collections/sale",
+        "show_countdown": true,
+        "countdown_end": "2026-12-31 23:59:59",
+        "fallback_days": 99,
+        "fallback_hours": 14,
+        "fallback_mins": 36,
+        "fallback_secs": 56,
+        "label_days": "DAY",
+        "label_hours": "HOUR",
+        "label_mins": "MIN",
+        "label_secs": "SEC"
       }
     }
   },
   "order": [
     "main",
-    "disclosures",
-    "related-products"
+    "promo_slider",
+    "related-products",
+    "countdown_banner"
   ]
 }

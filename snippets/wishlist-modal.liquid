@@ -1,0 +1,115 @@
+{% doc %}
+  Renders the Wishlist cream toast banner and My Wishlist modal (Grid + Quick Detail view).
+{% enddoc %}
+
+<div id="FigmaWishlistToast" class="figma-wl-toast" hidden role="status" aria-live="polite">
+  <div class="figma-wl-toast__body" data-wl-toast-open>
+    <p class="figma-wl-toast__heading">Has been added to your wishlist</p>
+    <p class="figma-wl-toast__title" data-wl-toast-title></p>
+    <p class="figma-wl-toast__variant" data-wl-toast-variant></p>
+  </div>
+  <button type="button" class="figma-wl-toast__close" data-wl-toast-close aria-label="{{ 'accessibility.close' | t }}">
+    {{- 'icon-close.svg' | inline_asset_content -}}
+  </button>
+</div>
+
+<div
+  id="FigmaWishlistModal"
+  class="figma-wl-modal"
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-label="My Wishlist"
+>
+  <div class="figma-wl-modal__backdrop" data-wl-close></div>
+  <div class="figma-wl-modal__panel">
+    <div class="figma-wl-modal__topbar">
+      <div class="figma-wl-modal__guest">
+        <span class="svg-wrapper">{{- 'icon-figma-user.svg' | inline_asset_content -}}</span>
+        <span>{%- if customer -%}{{ customer.name | escape }}{%- else -%}Guest Shopper{%- endif -%}</span>
+      </div>
+      <button type="button" class="figma-wl-modal__close" data-wl-close aria-label="{{ 'accessibility.close' | t }}">
+        {{- 'icon-close.svg' | inline_asset_content -}}
+      </button>
+    </div>
+
+    <div class="figma-wl-modal__header">
+      <h2 class="figma-wl-modal__title">My Wishlist</h2>
+      <div class="figma-wl-modal__tools">
+        <button type="button" class="figma-wl-modal__tool-btn figma-wl-modal__tool-btn--box" data-wl-share aria-label="Share wishlist" title="Share wishlist">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12.2" cy="3.2" r="1.8" />
+            <circle cx="3.8" cy="8" r="1.8" />
+            <circle cx="12.2" cy="12.8" r="1.8" />
+            <line x1="5.4" y1="7.1" x2="10.6" y2="4.1" />
+            <line x1="5.4" y1="8.9" x2="10.6" y2="11.9" />
+          </svg>
+        </button>
+        <div class="figma-wl-modal__more-wrap">
+          <button type="button" class="figma-wl-modal__tool-btn" data-wl-more-toggle aria-expanded="false" aria-label="Wishlist options">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <circle cx="10" cy="4" r="1.5" />
+              <circle cx="10" cy="10" r="1.5" />
+              <circle cx="10" cy="16" r="1.5" />
+            </svg>
+          </button>
+          <div class="figma-wl-modal__more-menu" data-wl-more-menu hidden>
+            <button type="button" class="figma-wl-modal__more-item" data-wl-clear>Clear wishlist</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="figma-wl-modal__feedback" data-wl-feedback hidden></p>
+
+    <div class="figma-wl-modal__body" data-wl-grid-view>
+      <div class="figma-wl-modal__empty" data-wl-empty hidden>
+        <p>Your wishlist is currently empty.</p>
+        <a href="{{ routes.all_products_collection_url }}" class="button button--primary" data-wl-close>CONTINUE SHOPPING</a>
+      </div>
+      <div class="figma-wl-grid" data-wl-grid></div>
+    </div>
+
+    <div class="figma-wl-detail" data-wl-detail-view hidden>
+      <button type="button" class="figma-wl-detail__back" data-wl-detail-back>
+        <svg width="10" height="12" viewBox="0 0 10 12" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7.5 1.5L2.5 6L7.5 10.5" />
+        </svg>
+        <span>Back</span>
+      </button>
+
+      <div class="figma-wl-detail__main">
+        <div class="figma-wl-detail__gallery">
+          <div class="figma-wl-detail__thumbs" data-wl-detail-thumbs></div>
+          <div class="figma-wl-detail__hero">
+            <img src="" alt="" data-wl-detail-img width="400" height="533">
+          </div>
+        </div>
+
+        <div class="figma-wl-detail__info">
+          <h3 class="figma-wl-detail__title" data-wl-detail-title></h3>
+          <p class="figma-wl-detail__subtitle" data-wl-detail-subtitle></p>
+          <p class="figma-wl-detail__sku" data-wl-detail-sku></p>
+          <p class="figma-wl-detail__price" data-wl-detail-price></p>
+
+          <div class="figma-wl-detail__options" data-wl-detail-options></div>
+
+          <button type="button" class="figma-wl-detail__atc button button--primary" data-wl-detail-atc>
+            ADD TO CART
+          </button>
+
+          <a href="#" class="figma-wl-detail__link" data-wl-detail-link>VIEW DETAILS</a>
+        </div>
+      </div>
+
+      <div class="figma-wl-detail__footer">
+        <div class="figma-wl-detail__dots" data-wl-detail-dots></div>
+        <button type="button" class="figma-wl-detail__next" data-wl-detail-next aria-label="Next wishlist item">
+          <svg width="12" height="12" viewBox="0 0 10 12" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 1.5L7.5 6L2.5 10.5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

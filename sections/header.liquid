@@ -305,9 +305,11 @@
         <a
           href="{{ section.settings.wishlist_url | default: '/pages/wishlist' }}"
           class="header__icon header__icon--wishlist link focus-inset small-hide medium-hide"
+          data-wishlist-open
           aria-label="Wishlist"
         >
           <span class="svg-wrapper">{{ 'icon-figma-wishlist.svg' | inline_asset_content }}</span>
+          <span class="header__wishlist-count" data-wishlist-count hidden>0</span>
           <span class="visually-hidden">Wishlist</span>
         </a>
       {%- endif -%}

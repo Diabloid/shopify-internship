@@ -22,41 +22,92 @@
 
 <div class="color-{{ section.settings.color_scheme }} gradient">
   <product-recommendations
-    class="related-products page-width section-{{ section.id }}-padding isolate{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+    class="related-products figma-related-products page-width section-{{ section.id }}-padding isolate"
     data-url="{{ routes.product_recommendations_url }}?limit={{ section.settings.products_to_show }}"
     data-section-id="{{ section.id }}"
     data-product-id="{{ product.id }}"
   >
-    {% if recommendations.performed and recommendations.products_count > 0 %}
-      <h2 class="related-products__heading inline-richtext {{ section.settings.heading_size }}">
-        {{ section.settings.heading }}
+    {%- liquid
+      assign rec_products = recommendations.products
+      assign fallback_col = collections[section.settings.fallback_collection]
+      if fallback_col == blank
+        assign fallback_col = collections['best-sellers']
+      endif
+      if fallback_col == blank
+        assign fallback_col = collections['all']
+      endif
+
+      assign has_products = false
+      if recommendations.performed and recommendations.products_count > 0
+        assign has_products = true
+        assign source_products = rec_products
+      elsif fallback_col != blank and fallback_col.products_count > 0
+        assign has_products = true
+        assign source_products = fallback_col.products
+      endif
+    -%}
+
+    {%- if has_products -%}
+      <h2 class="figma-home-collection__heading figma-related-products__heading">
+        {{- section.settings.heading | default: 'YOU MAY ALSO LIKE' | escape -}}
       </h2>
-      <ul
-        class="grid product-grid grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down"
-        role="list"
+
+      <figma-dots-slider
+        class="figma-related-slider"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="{{ section.settings.heading | default: 'You may also like' | escape }}"
       >
-        {% assign skip_card_product_styles = false %}
-        {% for recommendation in recommendations.products %}
-          <li class="grid__item">
-            {% render 'card-product',
-              card_product: recommendation,
-              media_aspect_ratio: section.settings.image_ratio,
-              image_shape: section.settings.image_shape,
-              show_secondary_image: section.settings.show_secondary_image,
-              show_vendor: section.settings.show_vendor,
-              show_rating: section.settings.show_rating,
-              skip_styles: skip_card_product_styles,
-              product_view_context: 'recommendation'
-            %}
-          </li>
-          {%- assign skip_card_product_styles = true -%}
-        {% endfor %}
-      </ul>
-    {% endif %}
+        <div class="figma-related-slider__wrap">
+          <ul
+            class="figma-related-slider__track list-unstyled"
+            data-slider-track
+            role="list"
+          >
+            {%- assign rendered_count = 0 -%}
+            {%- for item in source_products -%}
+              {%- if item.id != product.id and rendered_count < section.settings.products_to_show -%}
+                {%- assign rendered_count = rendered_count | plus: 1 -%}
+                <li class="figma-related-slider__item" data-slider-slide>
+                  {% render 'figma-related-card',
+                    card_product: item,
+                    show_vendor: section.settings.show_vendor,
+                    show_swatches: section.settings.show_swatches
+                  %}
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+
+          {%- if rendered_count > 4 -%}
+            <button type="button" class="figma-related-slider__arrow figma-related-slider__arrow--prev" data-slider-prev aria-label="Previous products">
+              {{- 'icon-figma-arrow.svg' | inline_asset_content -}}
+            </button>
+            <button type="button" class="figma-related-slider__arrow figma-related-slider__arrow--next" data-slider-next aria-label="Next products">
+              {{- 'icon-figma-arrow.svg' | inline_asset_content -}}
+            </button>
+          {%- endif -%}
+        </div>
+
+        {%- if rendered_count > 2 -%}
+          <div class="figma-dots-nav figma-dots-nav--mobile-only figma-related-slider__dots">
+            {%- for i in (1..rendered_count) -%}
+              <button
+                type="button"
+                class="figma-dots-nav__btn{% if forloop.first %} is-active{% endif %}"
+                data-slider-dot
+                aria-label="Go to product {{ i }}"
+                aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+              >
+                <span class="figma-dot-active">{{- 'icon-figma-dot-active.svg' | inline_asset_content -}}</span>
+                <span class="figma-dot-idle">{{- 'icon-figma-dot.svg' | inline_asset_content -}}</span>
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </figma-dots-slider>
+    {%- endif -%}
   </product-recommendations>
-  {% if section.settings.image_shape == 'arch' %}
-    {{ 'mask-arch.svg' | inline_asset_content }}
-  {%- endif -%}
 </div>
 
 {% schema %}
@@ -226,6 +277,17 @@
       "default": false,
       "label": "t:sections.related-products.settings.show_rating.label",
       "info": "t:sections.related-products.settings.show_rating.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_swatches",
+      "default": true,
+      "label": "Show color swatches"
+    },
+    {
+      "type": "collection",
+      "id": "fallback_collection",
+      "label": "Fallback collection when Shopify recommendations are empty"
     },
     {
       "type": "header",

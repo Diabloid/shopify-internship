@@ -395,6 +395,7 @@
 
     {{ 'theme-custom.css' | asset_url | stylesheet_tag }}
     <script src="{{ 'homepage-components.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'ei6-product-wishlist.js' | asset_url }}" defer="defer"></script>
 
     <script>
       if (Shopify.designMode) {
@@ -423,6 +424,9 @@
     >
       {{ content_for_layout }}
     </main>
+
+    {%- render 'wishlist-modal' -%}
+    {%- render 'choose-options-modal' -%}
 
     {% sections 'footer-group' %}
 

@@ -7,7 +7,7 @@
 
 <section
   id="HeroBanners-{{ section.id }}"
-  class="figma-hero-section{% if section.settings.layout_mode == 'collage' %} figma-hero-section--collage{% if section.settings.mobile_collage_single %} figma-hero-section--collage-mobile-single{% endif %}{% endif %}"
+  class="figma-hero-section{% if section.settings.layout_mode == 'collage' %} figma-hero-section--collage{% if section.settings.mobile_collage_single %} figma-hero-section--collage-mobile-single{% endif %}{% endif %}{% if section.settings.slider_style == 'showcase' %} figma-hero-section--showcase{% endif %}"
   aria-label="Featured banners"
 >
   {%- if section.settings.layout_mode == 'collage' and section.blocks.size > 1 -%}
@@ -162,7 +162,7 @@
                     <p class="figma-hero-slide__eyebrow">{{ block.settings.eyebrow | escape }}</p>
                   {%- endif -%}
                   {%- if block.settings.heading != blank -%}
-                    {%- if forloop.first -%}
+                    {%- if forloop.first and section.settings.use_h2_headings != true -%}
                       <h1 class="figma-hero-slide__heading">{{ block.settings.heading | escape }}</h1>
                     {%- else -%}
                       <h2 class="figma-hero-slide__heading">{{ block.settings.heading | escape }}</h2>
@@ -236,6 +236,22 @@
       "id": "mobile_collage_single",
       "label": "Show only primary banner on mobile in collage mode",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "use_h2_headings",
+      "label": "Use h2 headings on secondary pages",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "slider_style",
+      "label": "Slider visual preset",
+      "options": [
+        { "value": "default", "label": "Standard" },
+        { "value": "showcase", "label": "Editorial showcase (product page)" }
+      ],
+      "default": "default"
     },
     {
       "type": "range",
@@ -331,7 +347,8 @@
           "label": "Text alignment",
           "options": [
             { "value": "left", "label": "Left" },
-            { "value": "center", "label": "Center" }
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
           ],
           "default": "left"
         },

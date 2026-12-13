@@ -317,15 +317,36 @@ select,
   position: relative;
 }
 
-.section-header .cart-count-bubble {
-  bottom: -0.4rem;
-  left: 1.3rem;
-  height: 1.6rem;
-  min-width: 1.6rem;
-  font-size: 0.9rem;
+.section-header .header__icon .svg-wrapper {
+  flex-shrink: 0;
+}
+
+.section-header .cart-count-bubble,
+.section-header .header__wishlist-count {
+  position: absolute;
+  top: auto;
+  left: auto;
+  bottom: -0.5rem;
+  right: -0.6rem;
+  width: 1.7rem;
+  height: 1.7rem;
+  min-width: 1.7rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
   font-family: var(--font-display-family);
   background-color: var(--color-brand-coral);
   color: var(--color-brand-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.section-header .header__wishlist-count--inline {
+  position: static;
+  margin-left: 0.4rem;
 }
 
 /* Globe Localization Popover */
@@ -2489,6 +2510,21 @@ select,
   display: none;
 }
 
+.figma-card__dots--all {
+  display: inline-flex;
+}
+
+.figma-card.is-shop-open .figma-card__dots--all {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.9);
+}
+
+.figma-card__shop-now--btn {
+  border: none;
+  cursor: pointer;
+}
+
 @media screen and (min-width: 990px) {
   .figma-card__dots--mobile {
     display: none;
@@ -4541,3 +4577,2398 @@ select,
 }
 
 
+
+/* EI-6 Product Page, Wishlist & Quick Choose Options Styles */
+
+.header__icon--wishlist {
+  position: relative;
+}
+
+.header__wishlist-count[hidden] {
+  display: none !important;
+}
+
+.figma-pdp-container {
+  max-width: 144rem;
+  padding-inline: 0;
+}
+
+.figma-pdp {
+  display: flex;
+  flex-direction: column;
+  gap: 2.2rem;
+  margin: 0;
+}
+
+product-info .product.figma-pdp .product__media-wrapper,
+product-info .product.figma-pdp .product__info-wrapper,
+.figma-pdp__media,
+.figma-pdp__info {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  flex: none;
+}
+
+product-info .product.figma-pdp .product__info-wrapper {
+  padding-inline: 1.6rem;
+}
+
+.figma-pdp-gallery__list {
+  display: flex;
+  gap: 1.6rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-inline: calc((100% - 26.3rem) / 2);
+  margin: 0;
+}
+
+.figma-pdp-gallery__list::-webkit-scrollbar {
+  display: none;
+}
+
+.figma-pdp-gallery__item {
+  flex: 0 0 26.3rem;
+  scroll-snap-align: center;
+  list-style: none;
+}
+
+.figma-pdp-gallery__list--single {
+  justify-content: center;
+  padding-inline: 1.6rem;
+}
+
+.figma-pdp-gallery__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background-color: #f7f7f7;
+  overflow: hidden;
+}
+
+.figma-pdp-gallery__img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.figma-pdp-gallery__list--fit-contain .figma-pdp-gallery__img {
+  object-fit: contain;
+}
+
+.figma-pdp-gallery__opener,
+.figma-pdp-gallery__trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.figma-pdp-gallery__trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: zoom-in;
+}
+
+.figma-pdp-gallery__video-poster {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.figma-pdp-gallery__play-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: 4.8rem;
+  height: 4.8rem;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.92);
+  color: var(--color-brand-teal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.figma-pdp-gallery__play-btn svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.figma-pdp-gallery__dots {
+  margin-top: 1.4rem;
+}
+
+.figma-pdp-breadcrumbs {
+  display: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  margin-bottom: 1.6rem;
+  font-family: var(--font-serif-family);
+  font-size: 1.3rem;
+  line-height: 1.4;
+  color: var(--color-brand-teal);
+}
+
+.figma-pdp-breadcrumbs__link,
+.figma-pdp-breadcrumbs__text {
+  color: var(--color-brand-teal);
+  text-decoration: none;
+}
+
+.figma-pdp-breadcrumbs__link:hover {
+  text-decoration: underline;
+}
+
+.figma-pdp-breadcrumbs__dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background-color: var(--color-brand-text-light);
+}
+
+.figma-pdp-breadcrumbs__current {
+  color: var(--color-brand-text-light);
+}
+
+.figma-pdp .figma-pdp-title-wrap {
+  margin-bottom: 1rem;
+}
+
+.figma-pdp .figma-pdp-title-wrap h1 {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display-family);
+  font-weight: 300;
+  font-size: 2.4rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  word-break: normal;
+  overflow-wrap: break-word;
+  color: var(--color-brand-teal);
+}
+
+.figma-pdp .product__tax {
+  display: none;
+}
+
+.figma-pdp-subtitle {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display-family);
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  word-break: normal;
+  color: var(--color-brand-teal);
+}
+
+.figma-pdp-fit-meta {
+  margin: 0;
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+  color: var(--color-brand-teal);
+}
+
+.figma-pdp-sku {
+  margin: 0 0 1.4rem;
+  font-family: var(--font-serif-family);
+  font-size: 1.3rem;
+  color: var(--color-brand-text-light);
+}
+
+product-info .product.figma-pdp .price--large {
+  font-family: var(--font-serif-family);
+  font-size: 2.2rem;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--color-brand-teal);
+  margin-bottom: 1.8rem;
+}
+
+product-info .product.figma-pdp .price--large .price-item {
+  color: var(--color-brand-teal);
+}
+
+.figma-pdp .product-form__input--figma-swatch,
+.figma-pdp .product-form__input--figma-pill {
+  margin: 0 0 1.8rem;
+  padding: 0;
+  border: none;
+  max-width: 100%;
+}
+
+.figma-pdp-option-label {
+  display: block;
+  margin-bottom: 1.2rem;
+  padding: 0;
+  font-family: var(--font-display-family);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-brand-teal);
+}
+
+.figma-pdp-option-label__value {
+  font-family: var(--font-serif-family);
+  font-weight: 400;
+  text-transform: capitalize;
+  margin-left: 0.4rem;
+}
+
+.figma-pdp-swatch-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+  align-items: center;
+}
+
+.figma-swatch-radio {
+  position: absolute;
+  opacity: 0;
+  width: 0.1rem;
+  height: 0.1rem;
+  pointer-events: none;
+}
+
+.figma-pdp-swatch-circle {
+  position: relative;
+  display: inline-block;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  background-color: var(--swatch-color, #1f727c);
+  cursor: pointer;
+  margin: 0;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.figma-pdp-swatch-circle.is-light {
+  box-shadow: inset 0 0 0 1px #d7d7d7;
+}
+
+.figma-swatch-radio:checked + .figma-pdp-swatch-circle {
+  box-shadow: 0 0 0 0.2rem #ffffff, 0 0 0 0.35rem var(--color-brand-teal);
+}
+
+.figma-swatch-radio:focus-visible + .figma-pdp-swatch-circle {
+  outline: 0.2rem solid var(--color-brand-teal);
+  outline-offset: 0.3rem;
+}
+
+.figma-swatch-radio.disabled + .figma-pdp-swatch-circle {
+  opacity: 0.4;
+}
+
+.figma-pdp-size-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  margin: 0 0 2rem;
+}
+
+.figma-pdp-size-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-display-family);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+  color: var(--color-brand-teal);
+}
+
+.figma-pdp-size-action .svg-wrapper,
+.figma-pdp-size-action svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.figma-pdp-size-actions__sep {
+  color: var(--color-brand-grey-line);
+}
+
+.figma-pdp-pill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.figma-pdp .product-form__input--figma-pill input[type='radio'] + label {
+  min-width: 5rem;
+  height: 5rem;
+  margin: 0;
+  padding: 0 1.2rem;
+  border-radius: 0;
+  border: 0.1rem solid #b5d6d9;
+  background-color: var(--color-brand-white);
+  color: var(--color-brand-teal);
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+  font-weight: 400;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.figma-pdp .product-form__input--figma-pill input[type='radio']:checked + label {
+  background-color: var(--color-brand-teal);
+  border-color: var(--color-brand-teal);
+  color: var(--color-brand-white);
+}
+
+.figma-pdp .product-form__input--figma-pill input[type='radio'].disabled + label {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+product-info .product.figma-pdp .product-form__buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  max-width: 100%;
+}
+
+product-info .product.figma-pdp .product-form__submit {
+  margin: 0;
+  min-height: 4.4rem;
+  padding: 1rem 2rem;
+  background-color: var(--color-brand-coral);
+  color: var(--color-brand-white);
+  border: none;
+  white-space: nowrap;
+}
+
+product-info .product.figma-pdp .shopify-payment-button {
+  margin: 0;
+}
+
+product-info .product.figma-pdp .shopify-payment-button__button--unbranded {
+  border-radius: 0;
+  min-height: 4.4rem;
+  height: auto;
+  padding: 1rem 2rem;
+  background-color: var(--color-brand-teal);
+  color: var(--color-brand-white);
+  font-family: var(--font-serif-family);
+  font-weight: 300;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+product-info .product.figma-pdp .shopify-payment-button__button--unbranded::before,
+product-info .product.figma-pdp .shopify-payment-button__button--unbranded::after {
+  display: none;
+}
+
+product-info .product.figma-pdp .shopify-payment-button__button--unbranded:hover:not([disabled]) {
+  background-color: #175a62;
+  color: var(--color-brand-white);
+}
+
+product-info .product.figma-pdp .figma-pdp-wishlist-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 4.8rem;
+  padding: 1rem 2rem;
+  background-color: var(--color-brand-teal);
+  color: var(--color-brand-white);
+  border: 0.1rem solid var(--color-brand-teal);
+  white-space: nowrap;
+}
+
+.figma-pdp-wishlist-btn__icon {
+  display: inline-flex;
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.figma-pdp-wishlist-btn__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.figma-pdp-wishlist-btn.is-in-wishlist .figma-pdp-wishlist-btn__icon svg path {
+  fill: currentColor;
+}
+
+.figma-pdp-description {
+  margin: 2.4rem 0 1.8rem;
+  font-family: var(--font-serif-family);
+  font-size: 1.5rem;
+  line-height: 1.6;
+  color: var(--color-brand-teal);
+}
+
+.figma-pdp .product__accordion.figma-pdp-accordion {
+  margin: 0;
+  border-top: none;
+  border-bottom: none;
+}
+
+.figma-pdp .product__accordion.figma-pdp-accordion summary {
+  padding: 0.7rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.figma-pdp .product__accordion.figma-pdp-accordion .accordion__title {
+  font-family: var(--font-display-family);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-brand-teal);
+}
+
+.figma-pdp-accordion__chevron {
+  display: inline-flex;
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--color-brand-teal);
+  transition: transform 0.2s ease;
+}
+
+.figma-pdp-accordion__chevron svg {
+  width: 100%;
+  height: 100%;
+}
+
+.figma-pdp .product__accordion.figma-pdp-accordion summary svg path {
+  stroke: var(--color-brand-teal);
+  stroke-width: 1.15;
+}
+
+.figma-pdp .product__accordion.figma-pdp-accordion details[open] .figma-pdp-accordion__chevron {
+  transform: rotate(180deg);
+}
+
+.figma-pdp .product__accordion.figma-pdp-accordion .accordion__content {
+  margin-bottom: 0;
+  padding: 0.2rem 0 1.2rem;
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+  line-height: 1.6;
+  color: var(--color-brand-teal);
+}
+
+.figma-pdp-accordion__list {
+  margin: 0;
+  padding-left: 1.8rem;
+}
+
+.figma-pdp-accordion__list li {
+  margin-bottom: 0.35rem;
+}
+
+.figma-pdp-accordion__list li::marker {
+  color: var(--color-brand-teal);
+}
+
+.figma-pdp-complete {
+  margin-top: 2.8rem;
+}
+
+.figma-pdp-complete--mobile_only {
+  display: block;
+}
+
+.figma-pdp-complete--desktop_only {
+  display: none;
+}
+
+.figma-pdp-complete__heading {
+  margin: 0 0 1.6rem;
+  font-family: var(--font-display-family);
+  font-size: 1.8rem;
+  font-weight: 300;
+  text-transform: uppercase;
+  color: var(--color-brand-teal);
+}
+
+.figma-pdp-complete__wrap {
+  position: relative;
+}
+
+.figma-pdp-complete__track {
+  display: flex;
+  gap: 1.6rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-right: 2rem;
+}
+
+.figma-pdp-complete__track::-webkit-scrollbar {
+  display: none;
+}
+
+.figma-pdp-complete__card {
+  flex: 0 0 13.5rem;
+  text-decoration: none;
+  color: var(--color-brand-teal);
+  text-align: center;
+}
+
+.figma-pdp-complete__media {
+  position: relative;
+  width: 13.5rem;
+  height: 15.5rem;
+  background-color: #f9f9f9;
+  margin-bottom: 0.8rem;
+  overflow: hidden;
+}
+
+.figma-pdp-complete__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.figma-pdp-complete__dots {
+  position: absolute;
+  right: 0.4rem;
+  bottom: 0.2rem;
+  color: var(--color-brand-teal);
+  font-size: 1.3rem;
+  line-height: 1;
+  letter-spacing: 0.12rem;
+  background: transparent;
+  padding: 0.2rem;
+}
+
+.figma-pdp-complete__title {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-display-family);
+  font-size: 1.2rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-brand-teal);
+}
+
+.figma-pdp-complete__sub,
+.figma-pdp-complete__price {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-serif-family);
+  font-size: 1.2rem;
+  color: var(--color-brand-teal);
+}
+
+.figma-pdp-complete__next {
+  position: absolute;
+  right: 0.4rem;
+  top: 7.5rem;
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 50%;
+  border: none;
+  background-color: var(--color-brand-teal);
+  color: var(--color-brand-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.figma-pdp-complete__next svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  transform: rotate(-90deg);
+}
+
+.figma-pdp-complete__next svg path {
+  stroke: #ffffff;
+  stroke-width: 1.25;
+}
+
+.figma-pdp .product__view-details {
+  display: none;
+}
+
+@media screen and (min-width: 990px) {
+  .figma-pdp-container {
+    padding-inline: clamp(2.4rem, 8.33vw, 12rem);
+  }
+
+  .figma-pdp {
+    display: grid;
+    grid-template-columns: minmax(0, 80.8fr) minmax(34rem, 36fr);
+    gap: 3.2rem;
+    align-items: start;
+  }
+
+  product-info .product.figma-pdp .product__media-wrapper,
+  product-info .product.figma-pdp .product__info-wrapper {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 0;
+  }
+
+  .figma-pdp__info .product__column-sticky {
+    top: 3.2rem;
+    padding-top: 2.8rem;
+  }
+
+  .figma-pdp-gallery__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+    overflow: visible;
+    padding-inline: 0;
+  }
+
+  .figma-pdp-gallery__list--single {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 100%;
+  }
+
+  .figma-pdp-gallery__list--single .figma-pdp-gallery__frame {
+    max-height: 76rem;
+  }
+
+  .figma-pdp-gallery__item {
+    flex: none;
+  }
+
+  .figma-pdp-breadcrumbs {
+    display: flex;
+  }
+
+  .figma-pdp .figma-pdp-title-wrap h1 {
+    font-size: 3rem;
+  }
+
+  .figma-pdp-complete--mobile_only {
+    display: none;
+  }
+
+  .figma-pdp-complete--desktop_only {
+    display: block;
+  }
+}
+
+/* Editorial Showcase Slider (Product Page Promo Slider) */
+.figma-hero-section--showcase .figma-hero-slide {
+  align-items: flex-end;
+}
+
+.figma-hero-section--showcase .figma-hero-slide__container {
+  padding: 2.8rem 2rem 4.8rem;
+}
+
+.figma-hero-section--showcase .figma-hero-slide__eyebrow {
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.8rem;
+}
+
+.figma-hero-section--showcase .figma-hero-slide__heading {
+  font-size: 2.8rem;
+  font-weight: 300;
+  margin-bottom: 0.8rem;
+}
+
+.figma-hero-section--showcase .figma-hero-slide__subheading {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 1.8rem;
+}
+
+.figma-hero-section--showcase .figma-hero-slide__btn {
+  min-height: 4.2rem;
+  padding: 1rem 2.8rem;
+  font-size: 1.3rem;
+}
+
+.figma-hero-section--showcase .figma-hero-slider__arrow {
+  display: inline-flex;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 4.8rem;
+  height: 4.8rem;
+  border-radius: 50%;
+  border: none;
+  background-color: rgba(31, 114, 124, 0.92);
+  color: var(--color-brand-white);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.figma-hero-section--showcase .figma-hero-slider__arrow svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.figma-hero-section--showcase .figma-hero-slider__arrow svg path {
+  stroke: #ffffff;
+  stroke-width: 1.25;
+}
+
+.figma-hero-section--showcase .figma-hero-slider__arrow--prev {
+  left: 2rem;
+}
+
+.figma-hero-section--showcase .figma-hero-slider__arrow--next {
+  right: 2rem;
+}
+
+.figma-hero-section--showcase .figma-hero-slider__arrow--prev svg {
+  transform: rotate(90deg);
+}
+
+.figma-hero-section--showcase .figma-hero-slider__arrow--next svg {
+  transform: rotate(-90deg);
+}
+
+.figma-hero-section--showcase .figma-hero-slider.is-at-start .figma-hero-slider__arrow--prev {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.figma-hero-section--showcase .figma-dots-nav--overlay {
+  left: auto;
+  right: 2.4rem;
+  bottom: 2.4rem;
+  transform: none;
+  background: transparent;
+  backdrop-filter: none;
+  padding: 0;
+  gap: 1rem;
+}
+
+.figma-hero-section--showcase .figma-dots-nav--overlay .figma-dot-idle svg circle {
+  fill: rgba(255, 255, 255, 0.55);
+}
+
+.figma-hero-section--showcase .figma-dots-nav--overlay .figma-dot-active svg circle {
+  fill: #ffffff;
+}
+
+@media screen and (min-width: 990px) {
+  .figma-hero-section--showcase .figma-hero-slide {
+    align-items: flex-start;
+  }
+
+  .figma-hero-section--showcase .figma-hero-slide__container {
+    padding: 9.2rem 7.2rem 4.8rem;
+  }
+
+  .figma-hero-section--showcase .figma-hero-slide__content--right {
+    margin-left: auto;
+    margin-right: clamp(0rem, 2.5vw, 3.6rem);
+    width: fit-content;
+    max-width: 40rem;
+    text-align: left;
+  }
+
+  .figma-hero-section--showcase .figma-hero-slide__eyebrow {
+    font-size: 2.4rem;
+  }
+
+  .figma-hero-section--showcase .figma-hero-slide__heading {
+    font-size: 3.6rem;
+  }
+
+  .figma-hero-section--showcase .figma-hero-slide__subheading {
+    font-size: 1.3rem;
+    margin-bottom: 2.2rem;
+  }
+
+  .figma-hero-section--showcase .figma-hero-slider__arrow--next {
+    right: 6.4rem;
+  }
+
+  .figma-hero-section--showcase .figma-hero-slider__arrow--prev {
+    left: 6.4rem;
+  }
+
+  .figma-hero-section--showcase .figma-dots-nav--overlay {
+    right: 6.4rem;
+    bottom: 3.2rem;
+  }
+}
+
+/* Related Products ("You may also like") */
+.figma-related-products {
+  max-width: 144rem;
+  padding-inline: 1.6rem;
+}
+
+.figma-related-products__heading {
+  text-align: center;
+  margin-bottom: 3.2rem;
+}
+
+.figma-related-slider__wrap {
+  position: relative;
+}
+
+.figma-related-slider__track {
+  display: flex;
+  gap: 1.6rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.figma-related-slider__track::-webkit-scrollbar {
+  display: none;
+}
+
+.figma-related-slider__item {
+  flex: 0 0 calc((100% - 1.6rem) / 2);
+  scroll-snap-align: start;
+  display: flex;
+}
+
+.figma-card--related {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.figma-related-slider__arrow {
+  display: none;
+}
+
+.figma-related-slider__dots {
+  margin-top: 2rem;
+}
+
+@media screen and (min-width: 990px) {
+  .figma-related-products {
+    padding-inline: clamp(2.4rem, 5vw, 7.2rem);
+  }
+
+  .figma-related-slider__track {
+    gap: 3.2rem;
+  }
+
+  .figma-related-slider__item {
+    flex: 0 0 calc((100% - 9.6rem) / 4);
+  }
+
+  .figma-related-slider__arrow {
+    position: absolute;
+    top: 38%;
+    transform: translateY(-50%);
+    width: 4.8rem;
+    height: 4.8rem;
+    border-radius: 50%;
+    border: none;
+    background-color: var(--color-brand-teal);
+    color: var(--color-brand-white);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 3;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .figma-related-slider__arrow:hover {
+    background-color: #175a62;
+  }
+
+  .figma-related-slider__arrow svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  .figma-related-slider__arrow svg path {
+    stroke: #ffffff;
+    stroke-width: 1.25;
+  }
+
+  .figma-related-slider__arrow--prev {
+    left: -2.2rem;
+  }
+
+  .figma-related-slider__arrow--prev svg {
+    transform: rotate(90deg);
+  }
+
+  .figma-related-slider__arrow--next {
+    right: -2.2rem;
+  }
+
+  .figma-related-slider__arrow--next svg {
+    transform: rotate(-90deg);
+  }
+
+  .figma-related-slider.is-at-start .figma-related-slider__arrow--prev {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Wishlist Toast & Modal (5940:23813, 5940:23821, 5940:24016, 5940:24602) */
+.figma-wl-toast {
+  position: fixed;
+  top: 15.2rem;
+  left: 1.6rem;
+  width: 29.6rem;
+  background-color: var(--color-brand-cream);
+  color: var(--color-brand-teal);
+  padding: 2rem 3.6rem 2rem 2.2rem;
+  z-index: 1200;
+  box-shadow: 0 1.2rem 2.8rem rgba(0, 0, 0, 0.14);
+}
+
+.figma-wl-toast[hidden] {
+  display: none !important;
+}
+
+.figma-wl-toast__body {
+  cursor: pointer;
+}
+
+.figma-wl-toast__heading {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+  color: var(--color-brand-teal);
+}
+
+.figma-wl-toast__title {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-display-family);
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-brand-teal);
+}
+
+.figma-wl-toast__variant {
+  margin: 0;
+  font-family: var(--font-serif-family);
+  font-size: 1.2rem;
+  color: var(--color-brand-text-light);
+}
+
+.figma-wl-toast__close {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  width: 2.8rem;
+  height: 2.8rem;
+  border: none;
+  background: transparent;
+  color: var(--color-brand-teal);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.figma-wl-toast__close svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.figma-choose-modal,
+.figma-info-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.6rem;
+}
+
+.figma-wl-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0;
+}
+
+.figma-wl-modal[hidden],
+.figma-choose-modal[hidden],
+.figma-info-modal[hidden] {
+  display: none !important;
+}
+
+.figma-wl-modal__backdrop,
+.figma-choose-modal__backdrop,
+.figma-info-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+.figma-wl-modal__panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 100%;
+  max-height: 92vh;
+  background-color: var(--color-brand-white);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 2.4rem 4.8rem rgba(0, 0, 0, 0.2);
+}
+
+@media screen and (min-width: 990px) {
+  .figma-wl-modal {
+    align-items: center;
+    padding: 1.6rem;
+  }
+
+  .figma-wl-modal__panel {
+    max-width: 110rem;
+    max-height: 90vh;
+  }
+}
+
+.figma-wl-modal__topbar {
+  height: 4.8rem;
+  background-color: var(--color-brand-teal);
+  color: var(--color-brand-white);
+  padding: 0 1.6rem 0 2.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2.4rem;
+}
+
+.figma-wl-modal__guest {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+}
+
+.figma-wl-modal__guest .svg-wrapper,
+.figma-wl-modal__guest svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.figma-wl-modal__close,
+.figma-choose-modal__close,
+.figma-info-modal__close {
+  width: 3.6rem;
+  height: 3.6rem;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.figma-wl-modal__close {
+  color: var(--color-brand-white);
+}
+
+.figma-wl-modal__close svg,
+.figma-choose-modal__close svg,
+.figma-info-modal__close svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.figma-wl-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2.8rem 2.4rem 1.8rem;
+  border-bottom: 0.1rem solid var(--color-brand-teal);
+  margin-inline: 2.4rem;
+}
+
+.figma-wl-modal__title {
+  margin: 0;
+  font-family: var(--font-serif-family);
+  font-size: 2.4rem;
+  font-weight: 400;
+  color: var(--color-brand-teal);
+}
+
+.figma-wl-modal__tools {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.figma-wl-modal__tool-btn {
+  width: 4rem;
+  height: 4rem;
+  border: none;
+  background: transparent;
+  color: var(--color-brand-teal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.figma-wl-modal__tool-btn--box {
+  border: 0.1rem solid var(--color-brand-teal);
+}
+
+.figma-wl-modal__tool-btn svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.figma-wl-modal__more-wrap {
+  position: relative;
+}
+
+.figma-wl-modal__more-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  min-width: 15rem;
+  background-color: var(--color-brand-white);
+  border: 0.1rem solid var(--color-brand-grey-line);
+  box-shadow: 0 0.8rem 2rem rgba(0, 0, 0, 0.12);
+  z-index: 5;
+}
+
+.figma-wl-modal__more-item {
+  width: 100%;
+  padding: 1rem 1.4rem;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+  color: var(--color-brand-teal);
+  cursor: pointer;
+}
+
+.figma-wl-modal__more-item:hover {
+  background-color: var(--color-brand-cream);
+}
+
+.figma-wl-modal__feedback {
+  margin: 1rem 2.4rem 0;
+  padding: 0.8rem 1.2rem;
+  background-color: var(--color-brand-cream);
+  color: var(--color-brand-teal);
+  font-family: var(--font-serif-family);
+  font-size: 1.3rem;
+}
+
+.figma-wl-modal__body,
+.figma-wl-detail {
+  padding: 2.4rem;
+  overflow-y: auto;
+}
+
+.figma-wl-modal__empty {
+  text-align: center;
+  padding: 4.8rem 1.6rem;
+  color: var(--color-brand-teal);
+}
+
+.figma-wl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem;
+}
+
+.figma-wl-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.figma-wl-card__media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background-color: #f7f7f7;
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.figma-wl-card__inspect {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: block;
+}
+
+.figma-wl-card__inspect img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.figma-wl-card__remove {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.92);
+  color: var(--color-brand-teal);
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.figma-wl-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.figma-wl-card__title {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font-display-family);
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-brand-teal);
+}
+
+.figma-wl-card__variant,
+.figma-wl-card__price {
+  margin: 0;
+  font-family: var(--font-serif-family);
+  font-size: 1.3rem;
+  color: var(--color-brand-teal);
+}
+
+.figma-wl-card__atc {
+  width: 100%;
+  margin-top: auto;
+  min-height: 3.8rem;
+  padding: 0.8rem 1rem;
+  font-size: 1.2rem;
+}
+
+.figma-wl-detail__back {
+  border: none;
+  background: transparent;
+  padding: 0 0 1.6rem;
+  cursor: pointer;
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+  line-height: 1.2;
+  color: var(--color-brand-teal);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.figma-wl-detail__back svg {
+  flex-shrink: 0;
+  display: block;
+}
+
+.figma-wl-detail__main {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.4rem;
+}
+
+.figma-wl-detail__gallery {
+  display: flex;
+  gap: 1.6rem;
+}
+
+.figma-wl-detail__thumbs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 6rem;
+}
+
+.figma-wl-detail__thumb {
+  width: 6rem;
+  height: 6rem;
+  padding: 0;
+  border: 0.1rem solid transparent;
+  background: #f7f7f7;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.figma-wl-detail__thumb.is-active {
+  border-color: var(--color-brand-teal);
+}
+
+.figma-wl-detail__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.figma-wl-detail__hero {
+  flex: 1;
+  aspect-ratio: 1 / 1;
+  background: #f7f7f7;
+  overflow: hidden;
+}
+
+.figma-wl-detail__hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.figma-wl-detail__title {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display-family);
+  font-size: 2.2rem;
+  font-weight: 300;
+  text-transform: uppercase;
+  color: var(--color-brand-teal);
+}
+
+.figma-wl-detail__subtitle {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display-family);
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-brand-teal);
+}
+
+.figma-wl-detail__sku {
+  margin: 0 0 1.2rem;
+  font-family: var(--font-serif-family);
+  font-size: 1.3rem;
+  color: var(--color-brand-text-light);
+}
+
+.figma-wl-detail__price {
+  margin: 0 0 1.8rem;
+  font-family: var(--font-display-family);
+  font-size: 2rem;
+  color: var(--color-brand-teal);
+}
+
+.figma-wl-detail__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+}
+
+.figma-wl-detail__field label,
+.figma-wl-detail__label {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-family: var(--font-display-family);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-brand-teal);
+}
+
+.figma-wl-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.figma-wl-dropdown__trigger {
+  list-style: none;
+  width: 100%;
+  height: 4.4rem;
+  padding: 0 1.4rem;
+  border: 0.1rem solid #b5d6d9;
+  background-color: var(--color-brand-white);
+  color: var(--color-brand-teal);
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  cursor: pointer;
+}
+
+.figma-wl-dropdown__trigger::-webkit-details-marker {
+  display: none;
+}
+
+.figma-wl-dropdown[open] .figma-wl-dropdown__trigger {
+  border-color: var(--color-brand-teal);
+}
+
+.figma-wl-dropdown[open] .figma-wl-dropdown__trigger svg {
+  transform: rotate(180deg);
+}
+
+.figma-wl-dropdown__menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  margin: 0;
+  padding: 0.4rem 0;
+  background-color: var(--color-brand-white);
+  border: 0.1rem solid #b5d6d9;
+  border-top: none;
+  box-shadow: 0 1rem 2.4rem rgba(0, 0, 0, 0.08);
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.figma-wl-dropdown__opt {
+  width: 100%;
+  padding: 0.9rem 1.4rem;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+  color: var(--color-brand-teal);
+  cursor: pointer;
+  display: block;
+}
+
+.figma-wl-dropdown__opt:hover,
+.figma-wl-dropdown__opt.is-selected {
+  background-color: var(--color-brand-cream);
+}
+
+.figma-wl-detail__atc {
+  width: 100%;
+  max-width: 36rem;
+}
+
+.figma-wl-detail__link {
+  display: block;
+  margin-top: 1.4rem;
+  font-family: var(--font-display-family);
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: underline;
+  color: var(--color-brand-teal);
+}
+
+.figma-wl-detail__footer {
+  margin-top: 2.4rem;
+  padding-top: 1.6rem;
+  border-top: 0.1rem solid #e5ecec;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.figma-wl-detail__dots {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.figma-wl-detail__dot {
+  width: 0.8rem;
+  height: 0.8rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: #d7d7d7;
+  cursor: pointer;
+}
+
+.figma-wl-detail__dot.is-active {
+  background-color: var(--color-brand-teal);
+}
+
+.figma-wl-detail__next {
+  border: none;
+  background: transparent;
+  color: var(--color-brand-teal);
+  font-size: 2.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media screen and (min-width: 990px) {
+  .figma-wl-modal__header,
+  .figma-wl-modal__body,
+  .figma-wl-detail {
+    padding-inline: 4.5rem;
+  }
+
+  .figma-wl-modal__header {
+    margin-inline: 4.5rem;
+    padding-inline: 0;
+  }
+
+  .figma-wl-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.6rem 0.9rem;
+  }
+
+  .figma-wl-detail__main {
+    grid-template-columns: 41rem 1fr;
+    gap: 4.8rem;
+  }
+}
+
+/* Choose Options Modal & Info Modals */
+.figma-choose-modal__dialog,
+.figma-info-modal__dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 78rem;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: var(--color-brand-white);
+  padding: 3.2rem 2.4rem;
+  box-shadow: 0 2rem 4.4rem rgba(0, 0, 0, 0.22);
+}
+
+.figma-info-modal__dialog {
+  max-width: 54rem;
+}
+
+.figma-choose-modal__close,
+.figma-info-modal__close {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.2rem;
+  color: var(--color-brand-teal);
+}
+
+.figma-choose-modal__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.4rem;
+  align-items: start;
+}
+
+.figma-choose-modal__media {
+  aspect-ratio: 3 / 4;
+  background-color: #f7f7f7;
+  overflow: hidden;
+}
+
+.figma-choose-modal__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.figma-choose-modal__vendor {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display-family);
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-brand-teal);
+}
+
+.figma-choose-modal__title {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display-family);
+  font-size: 2.2rem;
+  font-weight: 300;
+  text-transform: uppercase;
+  color: var(--color-brand-teal);
+}
+
+.figma-choose-modal__sku {
+  margin: 0 0 1rem;
+  font-family: var(--font-serif-family);
+  font-size: 1.2rem;
+  color: var(--color-brand-text-light);
+}
+
+.figma-choose-modal__price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+
+.figma-choose-modal__price {
+  font-family: var(--font-display-family);
+  font-size: 2rem;
+  color: var(--color-brand-teal);
+}
+
+.figma-choose-modal__compare {
+  font-family: var(--font-serif-family);
+  font-size: 1.5rem;
+  color: var(--color-brand-text-light);
+}
+
+.figma-choose-modal__group {
+  margin-bottom: 1.6rem;
+}
+
+.figma-choose-modal__opt-label {
+  margin-bottom: 0.8rem;
+  font-family: var(--font-display-family);
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-brand-teal);
+}
+
+.figma-choose-modal__opt-label span {
+  font-family: var(--font-serif-family);
+  font-weight: 400;
+  text-transform: none;
+}
+
+.figma-choose-modal__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+
+.figma-choose-modal__swatch {
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  border: 0.1rem solid #d7d7d7;
+  background-color: var(--swatch-color, #1f727c);
+  cursor: pointer;
+}
+
+.figma-choose-modal__swatch.is-active {
+  box-shadow: 0 0 0 0.2rem #ffffff, 0 0 0 0.35rem var(--color-brand-teal);
+}
+
+.figma-choose-modal__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.figma-choose-modal__pill {
+  min-width: 4.4rem;
+  height: 4.4rem;
+  padding: 0 1.2rem;
+  border: 0.1rem solid #b5d6d9;
+  background-color: var(--color-brand-white);
+  color: var(--color-brand-teal);
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.figma-choose-modal__pill.is-active {
+  background-color: var(--color-brand-teal);
+  border-color: var(--color-brand-teal);
+  color: var(--color-brand-white);
+}
+
+.figma-choose-modal__error {
+  margin: 0 0 1rem;
+  color: #b71c1c;
+  font-size: 1.3rem;
+}
+
+.figma-choose-modal__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.figma-choose-modal__submit {
+  width: 100%;
+}
+
+.figma-choose-modal__details {
+  text-align: center;
+  font-family: var(--font-display-family);
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: underline;
+  color: var(--color-brand-teal);
+}
+
+@media screen and (min-width: 750px) {
+  .figma-choose-modal__dialog {
+    padding: 3.6rem;
+  }
+
+  .figma-choose-modal__grid {
+    grid-template-columns: 30rem 1fr;
+    gap: 3.2rem;
+  }
+}
+
+.figma-info-modal__title {
+  margin: 0 0 1.2rem;
+  font-family: var(--font-display-family);
+  font-size: 2rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-brand-teal);
+}
+
+.figma-info-modal__lead {
+  margin: 0 0 2rem;
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+  color: var(--color-brand-teal);
+}
+
+.figma-size-finder {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.figma-size-finder__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  font-family: var(--font-display-family);
+  font-size: 1.2rem;
+  color: var(--color-brand-teal);
+}
+
+.figma-size-finder__field input {
+  height: 4.2rem;
+  padding: 0 1.2rem;
+  border: 0.1rem solid #b5d6d9;
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+  color: var(--color-brand-teal);
+}
+
+.figma-size-finder__pills {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.figma-size-finder__pill {
+  position: relative;
+  cursor: pointer;
+}
+
+.figma-size-finder__pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.figma-size-finder__pill span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 4rem;
+  padding: 0 1.6rem;
+  border: 0.1rem solid #b5d6d9;
+  background-color: var(--color-brand-white);
+  color: var(--color-brand-teal);
+  font-family: var(--font-serif-family);
+  font-size: 1.35rem;
+}
+
+.figma-size-finder__pill input:checked + span {
+  background-color: var(--color-brand-teal);
+  border-color: var(--color-brand-teal);
+  color: var(--color-brand-white);
+}
+
+.figma-size-finder__result {
+  margin: 0;
+  font-family: var(--font-display-family);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-brand-teal);
+}
+
+.figma-size-chart-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+  color: var(--color-brand-teal);
+}
+
+.figma-size-chart-table th,
+.figma-size-chart-table td {
+  padding: 1rem 1.2rem;
+  border-bottom: 0.1rem solid #e5ecec;
+  text-align: left;
+}
+
+.figma-size-chart-table th {
+  font-family: var(--font-display-family);
+  font-size: 1.2rem;
+  text-transform: uppercase;
+}
+
+/* Minicart Drawer & Cart Page Alignment */
+cart-drawer .drawer__inner {
+  position: relative;
+  background-color: var(--color-brand-white);
+  padding: 0;
+  border: none;
+  width: 44rem;
+  max-width: 100vw;
+  overflow: hidden;
+}
+
+cart-drawer .drawer__header {
+  background-color: var(--color-brand-teal);
+  color: var(--color-brand-white);
+  padding: 1.5rem 2.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 5.4rem;
+}
+
+cart-drawer .drawer__heading {
+  color: var(--color-brand-white);
+  font-family: var(--font-serif-family);
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+cart-drawer .figma-cart-drawer__overlay-close {
+  display: none;
+}
+
+cart-drawer .figma-cart-drawer__mobile-close {
+  color: var(--color-brand-white);
+  right: 1.2rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+@media screen and (min-width: 750px) {
+  cart-drawer .drawer__inner {
+    overflow: visible;
+  }
+
+  cart-drawer .figma-cart-drawer__overlay-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    left: auto;
+    right: calc(100% + 1.8rem);
+    top: 1.4rem;
+    color: var(--color-brand-white);
+    z-index: 3;
+  }
+
+  cart-drawer .figma-cart-drawer__mobile-close {
+    display: none;
+  }
+}
+
+cart-drawer .drawer__contents {
+  padding-inline: 2.4rem;
+}
+
+cart-drawer .cart-items thead {
+  display: none;
+}
+
+cart-drawer .cart-item {
+  display: grid;
+  grid-template-columns: 10.6rem 1fr;
+  gap: 0.6rem 1.8rem;
+  padding: 2.2rem 0;
+  border-bottom: 0.1rem solid #7db2b7;
+  margin-bottom: 0;
+}
+
+cart-drawer .cart-item:last-child {
+  margin-bottom: 0;
+}
+
+cart-drawer .cart-item__media {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: 10.6rem;
+  padding: 0;
+}
+
+cart-drawer .cart-item__image {
+  width: 10.6rem;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+}
+
+cart-drawer .cart-item__details {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 0;
+  width: 100%;
+}
+
+cart-drawer .cart-item__name {
+  font-family: var(--font-display-family);
+  font-size: 1.8rem;
+  font-weight: 300;
+  text-transform: uppercase;
+  color: var(--color-brand-teal);
+  text-decoration: none;
+  margin-bottom: 0.4rem;
+  display: block;
+}
+
+cart-drawer .cart-item__details .product-option,
+cart-drawer .figma-cart-drawer__sku {
+  font-family: var(--font-serif-family);
+  font-size: 1.3rem;
+  color: var(--color-brand-teal);
+  margin: 0.2rem 0;
+}
+
+cart-drawer .cart-item__totals {
+  display: none;
+}
+
+cart-drawer .cart-item__quantity {
+  grid-column: 2;
+  grid-row: 2;
+  padding: 0.4rem 0 0;
+}
+
+cart-drawer .cart-item__quantity-wrapper {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+cart-drawer .cart-quantity {
+  width: 13.6rem;
+  min-height: 3.6rem;
+  border: 0.1rem solid #9ec6ca;
+  border-radius: 0;
+  background-color: var(--color-brand-white);
+}
+
+cart-drawer .cart-quantity::before,
+cart-drawer .cart-quantity::after {
+  display: none;
+}
+
+cart-drawer .cart-quantity .quantity__button {
+  width: 3.8rem;
+  color: var(--color-brand-teal);
+}
+
+cart-drawer .cart-quantity .quantity__button:first-child {
+  border-right: 0.1rem solid #9ec6ca;
+}
+
+cart-drawer .cart-quantity .quantity__button:last-child {
+  border-left: 0.1rem solid #9ec6ca;
+}
+
+cart-drawer .cart-quantity .quantity__input {
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+  color: var(--color-brand-teal);
+}
+
+cart-drawer .figma-cart-drawer__remove {
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  background: transparent;
+  border: none;
+  color: var(--color-brand-teal);
+  font-family: var(--font-serif-family);
+  font-size: 1.15rem;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+  cursor: pointer;
+}
+
+cart-drawer details#Details-CartDrawer {
+  display: none;
+}
+
+cart-drawer .drawer__footer {
+  border-top: 0.1rem solid var(--color-brand-teal);
+  padding: 2rem 2.4rem 2.6rem;
+  background-color: var(--color-brand-white);
+}
+
+cart-drawer .totals {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.8rem;
+}
+
+cart-drawer .totals__total,
+cart-drawer .totals__total-value {
+  font-family: var(--font-display-family);
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--color-brand-teal);
+  margin: 0;
+}
+
+cart-drawer .tax-note {
+  display: block;
+  text-align: center;
+  font-family: var(--font-serif-family);
+  font-size: 1.2rem;
+  color: var(--color-brand-teal);
+  margin: 0 0 1.8rem;
+}
+
+cart-drawer .cart__ctas {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+cart-drawer .cart__checkout-button {
+  width: 100%;
+  min-height: 4.4rem;
+  background-color: var(--color-brand-coral);
+  color: var(--color-brand-white);
+  border: none;
+}
+
+cart-drawer .figma-cart-drawer__continue {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0 auto;
+  color: var(--color-brand-teal);
+  font-family: var(--font-serif-family);
+  font-size: 1.2rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+  cursor: pointer;
+}
+
+/* Cart Page (/cart - YOUR BASKET) Styling Alignment */
+main[data-template='cart'] .page-width {
+  max-width: 112rem;
+}
+
+main[data-template='cart'] .title-wrapper-with-link {
+  justify-content: center;
+  margin-bottom: 3.6rem;
+}
+
+main[data-template='cart'] .title--primary {
+  font-family: var(--font-display-family);
+  font-size: 2.2rem;
+  font-weight: 400;
+  color: var(--color-brand-teal);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  margin: 0;
+}
+
+main[data-template='cart'] .cart__items {
+  border-bottom: 0.1rem solid #7db2b7;
+  padding-bottom: 0;
+}
+
+main[data-template='cart'] .cart-items thead th {
+  font-family: var(--font-display-family);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-brand-teal);
+  letter-spacing: 0.14em;
+  opacity: 1;
+  border-bottom: 0.1rem solid #7db2b7;
+  padding-bottom: 1.4rem;
+}
+
+main[data-template='cart'] .cart-items thead th.center {
+  text-align: center;
+}
+
+main[data-template='cart'] .cart-item td {
+  padding-top: 2.8rem;
+  padding-bottom: 2.8rem;
+  vertical-align: middle;
+  border-bottom: 0.1rem solid #f0ece1;
+}
+
+main[data-template='cart'] .cart-item:last-child td {
+  border-bottom: none;
+}
+
+main[data-template='cart'] .cart-item__media {
+  width: 13.6rem;
+}
+
+main[data-template='cart'] .cart-item__image {
+  width: 12.6rem;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+}
+
+main[data-template='cart'] .cart-item__name {
+  font-family: var(--font-display-family);
+  font-size: 2rem;
+  font-weight: 300;
+  text-transform: uppercase;
+  color: var(--color-brand-teal);
+  margin-bottom: 0.6rem;
+  display: inline-block;
+}
+
+main[data-template='cart'] .cart-item__details .product-option,
+main[data-template='cart'] .figma-cart-page__sku,
+main[data-template='cart'] .cart-item__unit-price,
+main[data-template='cart'] .cart-item__totals .price {
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+  color: var(--color-brand-teal);
+  margin: 0.2rem 0;
+}
+
+main[data-template='cart'] .figma-cart-page__sku {
+  font-size: 1.2rem;
+}
+
+main[data-template='cart'] .cart-item__quantity-wrapper {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+main[data-template='cart'] .cart-quantity {
+  width: 12.8rem;
+  min-height: 4rem;
+  border: 0.1rem solid #9ec6ca;
+  border-radius: 0;
+  background-color: var(--color-brand-white);
+}
+
+main[data-template='cart'] .cart-quantity::before,
+main[data-template='cart'] .cart-quantity::after {
+  display: none;
+}
+
+main[data-template='cart'] .cart-quantity .quantity__button {
+  width: 3.6rem;
+  color: var(--color-brand-teal);
+}
+
+main[data-template='cart'] .cart-quantity .quantity__button:first-child {
+  border-right: 0.1rem solid #9ec6ca;
+}
+
+main[data-template='cart'] .cart-quantity .quantity__button:last-child {
+  border-left: 0.1rem solid #9ec6ca;
+}
+
+main[data-template='cart'] .cart-quantity .quantity__input {
+  font-family: var(--font-serif-family);
+  font-size: 1.4rem;
+  color: var(--color-brand-teal);
+}
+
+main[data-template='cart'] .figma-cart-page__remove {
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  background: transparent;
+  border: none;
+  color: var(--color-brand-teal);
+  font-family: var(--font-serif-family);
+  font-size: 1.15rem;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+}
+
+main[data-template='cart'] .cart__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 3.2rem;
+  padding-top: 3.2rem;
+}
+
+main[data-template='cart'] .cart__note {
+  width: 100%;
+  top: 0;
+}
+
+main[data-template='cart'] .cart__note::before,
+main[data-template='cart'] .cart__note::after {
+  display: none;
+}
+
+main[data-template='cart'] .cart__note .text-area {
+  background-color: var(--color-brand-cream-light);
+  border: none;
+  box-shadow: none;
+  min-height: 11.6rem;
+  padding: 1.6rem;
+  font-family: var(--font-serif-family);
+  font-size: 1.35rem;
+  color: var(--color-brand-teal);
+}
+
+main[data-template='cart'] .cart__note .text-area::placeholder {
+  color: var(--color-brand-teal);
+  opacity: 0.85;
+}
+
+main[data-template='cart'] .cart__blocks {
+  width: 100%;
+}
+
+main[data-template='cart'] .totals {
+  justify-content: flex-end;
+  gap: 1.2rem;
+  align-items: baseline;
+}
+
+main[data-template='cart'] .totals__total,
+main[data-template='cart'] .totals__total-value {
+  font-family: var(--font-display-family);
+  font-size: 1.8rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--color-brand-teal);
+  margin: 0;
+}
+
+main[data-template='cart'] .tax-note {
+  text-align: right;
+  font-family: var(--font-serif-family);
+  font-size: 1.2rem;
+  color: var(--color-brand-teal);
+  margin: 0.6rem 0 2rem;
+}
+
+main[data-template='cart'] .cart__ctas {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 1.6rem;
+}
+
+main[data-template='cart'] .figma-cart-page__continue {
+  font-family: var(--font-serif-family);
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+  color: var(--color-brand-teal);
+  white-space: nowrap;
+}
+
+main[data-template='cart'] .cart__checkout-button {
+  width: 100%;
+  min-height: 4.4rem;
+  background-color: var(--color-brand-coral);
+  color: var(--color-brand-white);
+  border: none;
+}
+
+@media screen and (min-width: 750px) {
+  main[data-template='cart'] .cart__footer {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  main[data-template='cart'] .cart__note {
+    max-width: 36rem;
+  }
+
+  main[data-template='cart'] .cart__blocks {
+    width: auto;
+    min-width: 42rem;
+    margin-left: auto;
+  }
+
+  main[data-template='cart'] .cart__ctas {
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 2.8rem;
+  }
+
+  main[data-template='cart'] .cart__checkout-button {
+    width: auto;
+    min-width: 24rem;
+  }
+}

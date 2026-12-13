@@ -1,0 +1,48 @@
+{% doc %}
+  Renders the Quick Choose Options popup for configurable products in Related Products ("You may also like").
+  Switching variants updates image, SKU, price, and availability before adding directly via AJAX.
+{% enddoc %}
+
+<div
+  id="FigmaChooseOptionsModal"
+  class="figma-choose-modal"
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="ChooseOptionsTitle"
+>
+  <div class="figma-choose-modal__backdrop" data-choose-close></div>
+  <div class="figma-choose-modal__dialog">
+    <button type="button" class="figma-choose-modal__close" data-choose-close aria-label="{{ 'accessibility.close' | t }}">
+      {{- 'icon-close.svg' | inline_asset_content -}}
+    </button>
+
+    <div class="figma-choose-modal__grid">
+      <div class="figma-choose-modal__media">
+        <img src="" alt="" data-choose-img width="420" height="560">
+      </div>
+
+      <div class="figma-choose-modal__info">
+        <p class="figma-choose-modal__vendor" data-choose-vendor></p>
+        <h2 id="ChooseOptionsTitle" class="figma-choose-modal__title" data-choose-title></h2>
+        <p class="figma-choose-modal__sku" data-choose-sku></p>
+
+        <div class="figma-choose-modal__price-row">
+          <span class="figma-choose-modal__price" data-choose-price></span>
+          <s class="figma-choose-modal__compare" data-choose-compare hidden></s>
+        </div>
+
+        <div class="figma-choose-modal__options" data-choose-options></div>
+
+        <p class="figma-choose-modal__error" data-choose-error hidden role="alert"></p>
+
+        <div class="figma-choose-modal__actions">
+          <button type="button" class="figma-choose-modal__submit button button--primary" data-choose-submit>
+            ADD TO CART
+          </button>
+          <a href="#" class="figma-choose-modal__details" data-choose-link>VIEW FULL DETAILS</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

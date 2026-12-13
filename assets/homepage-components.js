@@ -313,6 +313,7 @@ if (!customElements.get('figma-dots-slider')) {
     updateArrows() {
       if (!this.track) return;
       const hasOverflow = this.track.scrollWidth > this.track.clientWidth + 4;
+      this.classList.toggle('is-at-start', this.track.scrollLeft <= 2);
       if (this.prevBtn) this.prevBtn.hidden = !hasOverflow;
       if (this.nextBtn) this.nextBtn.hidden = !hasOverflow;
     }

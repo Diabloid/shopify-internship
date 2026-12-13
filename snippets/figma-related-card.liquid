@@ -1,0 +1,233 @@
+{% doc %}
+  Renders a Related Products card matching the Figma Product Page carousel:
+  - Visually identical to the clean Figma product card (image, NEW badge, circular 3-dots button, vendor, title, price, swatches).
+  - Clicking the 3-dots button reveals the bottom action bar with AJAX "Add to cart" (simple products) or "Choose options" popup (configurable products).
+
+  @param {object} card_product - Shopify Product object.
+  @param {boolean} [show_vendor] - Show vendor above title. Defaults to true.
+  @param {boolean} [show_swatches] - Show color swatch dots. Defaults to true.
+{% enddoc %}
+
+{%- liquid
+  assign show_vendor = show_vendor | default: true, allow_false: true
+  assign show_swatches = show_swatches | default: true, allow_false: true
+  assign initial_variant = card_product.selected_or_first_available_variant
+  assign initial_media = initial_variant.featured_media | default: card_product.featured_media
+  assign is_new_badge = card_product.metafields.custom.is_new.value
+  assign is_yellow_badge = false
+  if card_product.metafields.custom.badge_color.value == 'yellow' or card_product.tags contains 'yellow-badge'
+    assign is_yellow_badge = true
+  endif
+
+  assign is_simple_product = false
+  if card_product.has_only_default_variant and card_product.variants.size == 1
+    assign is_simple_product = true
+  endif
+
+  assign color_option = null
+  for option in card_product.options_with_values
+    assign opt_name = option.name | downcase
+    if opt_name == 'color' or opt_name == 'colour' or opt_name == 'колір'
+      assign color_option = option
+      break
+    endif
+  endfor
+-%}
+
+<figma-product-card class="figma-card figma-card--related">
+  <div class="figma-card__media">
+    <a href="{{ card_product.url }}" class="figma-card__img-link" data-product-link aria-label="{{ card_product.title | escape }}">
+      {%- if initial_media != blank -%}
+        {{
+          initial_media
+          | image_url: width: 1200
+          | image_tag:
+            class: 'figma-card__img',
+            loading: 'lazy',
+            widths: '450, 750, 1200',
+            sizes: '(min-width: 990px) 300px, 44vw',
+            alt: initial_media.alt | default: card_product.title | escape
+        }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'figma-card__img placeholder-svg' }}
+      {%- endif -%}
+    </a>
+
+    {%- if is_new_badge -%}
+      <span class="figma-card__badge{% if is_yellow_badge %} figma-card__badge--yellow{% endif %}">NEW</span>
+    {%- endif -%}
+
+    <button
+      type="button"
+      class="figma-card__dots figma-card__dots--all"
+      data-dots-toggle
+      aria-expanded="false"
+      aria-label="Quick actions for {{ card_product.title | escape }}"
+    >
+      {{- 'icon-figma-dots-btn.svg' | inline_asset_content -}}
+    </button>
+
+    <div class="figma-card__shop-bar" data-shop-bar aria-hidden="true">
+      {%- if is_simple_product -%}
+        <button
+          type="button"
+          class="figma-card__shop-now figma-card__shop-now--btn"
+          data-ei6-quick-add="{{ initial_variant.id }}"
+          {% unless initial_variant.available %}
+            disabled
+          {% endunless %}
+        >
+          {%- if initial_variant.available -%}ADD TO CART{%- else -%}SOLD OUT{%- endif -%}
+        </button>
+      {%- else -%}
+        <button
+          type="button"
+          class="figma-card__shop-now figma-card__shop-now--btn"
+          data-ei6-choose-options
+        >
+          CHOOSE OPTIONS
+        </button>
+        <script type="application/json" data-ei6-product-json>
+          {
+            "id": {{ card_product.id | json }},
+            "handle": {{ card_product.handle | json }},
+            "title": {{ card_product.title | json }},
+            "vendor": {{ card_product.vendor | json }},
+            "type": {{ card_product.type | json }},
+            "url": {{ card_product.url | split: '?' | first | json }},
+            "featured_image": {%- if initial_media != blank -%}{{ initial_media | image_url: width: 900 | json }}{%- else -%}""{%- endif -%},
+            "options": [
+              {%- for opt in card_product.options_with_values -%}
+                {
+                  "name": {{ opt.name | json }},
+                  "position": {{ opt.position | json }},
+                  "values": {{ opt.values | json }}
+                }{%- unless forloop.last -%},{%- endunless -%}
+              {%- endfor -%}
+            ],
+            "variants": [
+              {%- for v in card_product.variants -%}
+                {
+                  "id": {{ v.id | json }},
+                  "title": {{ v.title | json }},
+                  "sku": {{ v.sku | json }},
+                  "price": {{ v.price | json }},
+                  "price_formatted": {{ v.price | money_without_trailing_zeros | json }},
+                  "compare_at_price": {{ v.compare_at_price | json }},
+                  "compare_at_price_formatted": {{ v.compare_at_price | money_without_trailing_zeros | json }},
+                  "available": {{ v.available | json }},
+                  "option1": {{ v.option1 | json }},
+                  "option2": {{ v.option2 | json }},
+                  "option3": {{ v.option3 | json }},
+                  "options": {{ v.options | json }},
+                  "image": {%- if v.featured_media != blank -%}{{ v.featured_media | image_url: width: 900 | json }}{%- elsif card_product.featured_media != blank -%}{{ card_product.featured_media | image_url: width: 900 | json }}{%- else -%}""{%- endif -%}
+                }{%- unless forloop.last -%},{%- endunless -%}
+              {%- endfor -%}
+            ]
+          }
+        </script>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="figma-card__info">
+    {%- if show_vendor and card_product.vendor != blank -%}
+      <p class="figma-card__vendor">{{ card_product.vendor | escape }}</p>
+    {%- endif -%}
+    <h3 class="figma-card__title">
+      <a href="{{ card_product.url }}" class="figma-card__title-link" data-product-link>
+        {{- card_product.title | escape -}}
+      </a>
+    </h3>
+    <p class="figma-card__price" data-card-price>
+      {{- initial_variant.price | default: card_product.price | money_without_trailing_zeros -}}
+    </p>
+
+    {%- if show_swatches and color_option != null and color_option.values.size > 0 -%}
+      <div class="figma-card__swatches" role="group" aria-label="{{ color_option.name | escape }}">
+        {%- for value in color_option.values limit: 5 -%}
+          {%- liquid
+            assign matched_variant = null
+            assign pos = color_option.position
+            for v in card_product.variants
+              if pos == 1 and v.option1 == value
+                assign matched_variant = v
+                break
+              elsif pos == 2 and v.option2 == value
+                assign matched_variant = v
+                break
+              elsif pos == 3 and v.option3 == value
+                assign matched_variant = v
+                break
+              endif
+            endfor
+
+            assign v_media = matched_variant.featured_media | default: card_product.featured_media
+            assign swatch_hex = ''
+            if value.swatch.color
+              assign swatch_hex = 'rgb(' | append: value.swatch.color.rgb | append: ')'
+            else
+              assign val_key = value | downcase | strip
+              case val_key
+                when 'black'
+                  assign swatch_hex = '#000000'
+                when 'white', 'ivory', 'cream'
+                  assign swatch_hex = '#f5f5f5'
+                when 'beige', 'sand', 'tan', 'khaki', 'nude'
+                  assign swatch_hex = '#c9b99f'
+                when 'brown', 'chocolate', 'camel', 'bronze'
+                  assign swatch_hex = '#6e4e37'
+                when 'grey', 'gray', 'charcoal', 'silver'
+                  assign swatch_hex = '#8a8d91'
+                when 'navy', 'dark blue'
+                  assign swatch_hex = '#1c355e'
+                when 'blue', 'light blue', 'denim'
+                  assign swatch_hex = '#3a7ca5'
+                when 'teal', 'green-dark', 'emerald'
+                  assign swatch_hex = '#1f727c'
+                when 'olive', 'olive green', 'green', 'sage'
+                  assign swatch_hex = '#5e6b4f'
+                when 'coral', 'salmon'
+                  assign swatch_hex = '#ff8674'
+                when 'red', 'crimson', 'burgundy', 'maroon'
+                  assign swatch_hex = '#9e2a2b'
+                when 'orange', 'rust', 'terracotta'
+                  assign swatch_hex = '#d96b27'
+                when 'yellow', 'gold', 'mustard'
+                  assign swatch_hex = '#e3b53c'
+                when 'pink', 'rose', 'blush'
+                  assign swatch_hex = '#e2a3ad'
+                else
+                  assign swatch_hex = '#1f727c'
+              endcase
+            endif
+
+            assign is_selected = false
+            if matched_variant and matched_variant.id == initial_variant.id
+              assign is_selected = true
+            elsif forloop.first and matched_variant == null
+              assign is_selected = true
+            endif
+          -%}
+          <button
+            type="button"
+            class="figma-card__swatch{% if is_selected %} is-active{% endif %}{% if val_key == 'white' or val_key == 'ivory' or val_key == 'cream' %} figma-card__swatch--light{% endif %}"
+            style="--swatch-color: {{ swatch_hex }};"
+            data-swatch-btn
+            data-variant-id="{{ matched_variant.id }}"
+            data-variant-url="{{ matched_variant.url | default: card_product.url }}"
+            {%- if v_media != blank -%}
+              data-variant-img="{{ v_media | image_url: width: 1200 }}"
+              data-variant-srcset="{{ v_media | image_url: width: 450 }} 450w, {{ v_media | image_url: width: 750 }} 750w, {{ v_media | image_url: width: 1200 }} 1200w"
+              data-variant-alt="{{ v_media.alt | default: card_product.title | escape }}"
+            {%- endif -%}
+            data-variant-price="{{ matched_variant.price | default: card_product.price | money_without_trailing_zeros }}"
+            aria-label="{{ value | escape }}"
+            aria-pressed="{{ is_selected }}"
+            title="{{ value | escape }}"
+          ></button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</figma-product-card>

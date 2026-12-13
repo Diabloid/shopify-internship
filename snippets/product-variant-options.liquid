@@ -54,7 +54,69 @@
 
   {% assign escaped_value = value | escape %}
 
-  {%- if picker_type == 'swatch' -%}
+  {%- if picker_type == 'figma_swatch' -%}
+    {%- liquid
+      assign figma_hex = ''
+      if swatch_value
+        assign figma_hex = swatch_value
+      else
+        assign val_key = value | downcase | strip
+        case val_key
+          when 'black'
+            assign figma_hex = '#000000'
+          when 'white', 'ivory', 'cream'
+            assign figma_hex = '#f5f5f5'
+          when 'beige', 'sand', 'tan', 'khaki', 'nude'
+            assign figma_hex = '#c9b99f'
+          when 'brown', 'chocolate', 'camel', 'bronze'
+            assign figma_hex = '#6e4e37'
+          when 'grey', 'gray', 'charcoal', 'silver'
+            assign figma_hex = '#8a8d91'
+          when 'navy', 'dark blue'
+            assign figma_hex = '#1c355e'
+          when 'blue', 'light blue', 'denim'
+            assign figma_hex = '#3a7ca5'
+          when 'teal', 'green-dark', 'emerald'
+            assign figma_hex = '#1f727c'
+          when 'olive', 'olive green', 'green', 'sage'
+            assign figma_hex = '#5e6b4f'
+          when 'coral', 'salmon'
+            assign figma_hex = '#ff8674'
+          when 'red', 'crimson', 'burgundy', 'maroon'
+            assign figma_hex = '#9e2a2b'
+          when 'orange', 'rust', 'terracotta'
+            assign figma_hex = '#d96b27'
+          when 'yellow', 'gold', 'mustard'
+            assign figma_hex = '#e3b53c'
+          when 'pink', 'rose', 'blush'
+            assign figma_hex = '#e2a3ad'
+          else
+            assign figma_hex = '#1f727c'
+        endcase
+      endif
+    -%}
+    <input
+      type="radio"
+      id="{{ input_id }}"
+      name="{{ input_name | escape }}"
+      value="{{ escaped_value }}"
+      form="{{ product_form_id }}"
+      class="figma-swatch-radio{% if option_disabled %} disabled{% endif %}"
+      {% if value.selected %}
+        checked
+      {% endif %}
+      {{ input_dataset }}
+    >
+    <label
+      for="{{ input_id }}"
+      class="figma-pdp-swatch-circle{% if val_key == 'white' or val_key == 'ivory' or val_key == 'cream' %} is-light{% endif %}"
+      style="--swatch-color: {{ figma_hex }};"
+      title="{{ escaped_value }}"
+    >
+      <span class="visually-hidden">{{ escaped_value }}</span>
+      {{ label_unavailable }}
+    </label>
+  {%- elsif picker_type == 'swatch' -%}
     {%- capture help_text -%}
       <span class="visually-hidden">{{ escaped_value }}</span>
       {{ label_unavailable }}

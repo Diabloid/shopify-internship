@@ -77,7 +77,7 @@
             id="ProductSubmitButton-{{ section_id }}"
             type="submit"
             name="add"
-            class="product-form__submit button button--full-width {% if show_dynamic_checkout %}button--secondary{% else %}button--primary{% endif %}"
+            class="product-form__submit button button--full-width button--primary"
             {% if product.selected_or_first_available_variant.available == false
               or quantity_rule_soldout
               or product.selected_or_first_available_variant == null
@@ -98,6 +98,56 @@
           </button>
           {%- if show_dynamic_checkout -%}
             {{ form | payment_button }}
+          {%- endif -%}
+          {%- if block.settings.show_wishlist_button != false -%}
+            {%- assign current_variant = product.selected_or_first_available_variant -%}
+            {%- assign wl_media = current_variant.featured_media | default: product.featured_media -%}
+            <button
+              type="button"
+              class="figma-pdp-wishlist-btn button button--secondary button--full-width"
+              data-wishlist-toggle
+              data-product-id="{{ product.id }}"
+              data-product-handle="{{ product.handle }}"
+              data-variant-id="{{ current_variant.id }}"
+              data-variant-title="{{ current_variant.title | escape }}"
+              aria-pressed="false"
+            >
+              <span class="figma-pdp-wishlist-btn__icon">
+                {{- 'icon-figma-wishlist.svg' | inline_asset_content -}}
+              </span>
+              <span data-wishlist-btn-label>ADD TO WISHLIST</span>
+            </button>
+            <script type="application/json" data-ei6-wishlist-product>
+              {
+                "id": {{ product.id | json }},
+                "handle": {{ product.handle | json }},
+                "title": {{ product.title | json }},
+                "vendor": {{ product.vendor | json }},
+                "type": {{ product.type | json }},
+                "url": {{ product.url | split: '?' | first | json }},
+                "featured_image": {%- if wl_media != blank -%}{{ wl_media | image_url: width: 800 | json }}{%- else -%}""{%- endif -%},
+                "media": [
+                  {%- for m in product.media limit: 6 -%}
+                    {{ m | image_url: width: 800 | json }}{%- unless forloop.last -%},{%- endunless -%}
+                  {%- endfor -%}
+                ],
+                "options": {{ product.options | json }},
+                "variants": [
+                  {%- for v in product.variants -%}
+                    {
+                      "id": {{ v.id | json }},
+                      "title": {{ v.title | json }},
+                      "sku": {{ v.sku | json }},
+                      "price": {{ v.price | json }},
+                      "price_formatted": {{ v.price | money_without_trailing_zeros | json }},
+                      "available": {{ v.available | json }},
+                      "options": {{ v.options | json }},
+                      "image": {%- if v.featured_media != blank -%}{{ v.featured_media | image_url: width: 800 | json }}{%- elsif product.featured_media != blank -%}{{ product.featured_media | image_url: width: 800 | json }}{%- else -%}""{%- endif -%}
+                    }{%- unless forloop.last -%},{%- endunless -%}
+                  {%- endfor -%}
+                ]
+              }
+            </script>
           {%- endif -%}
         </div>
       {%- endform -%}

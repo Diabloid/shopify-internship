@@ -20,12 +20,25 @@
     data-selected-price-amount="{{ product.selected_or_first_available_variant.price | default: 0 | money_amount | escape }}"
     {{ block.shopify_attributes }}
   >
+    {%- assign size_guide_rendered = false -%}
     {%- for option in product.options_with_values -%}
       {%- liquid
         assign swatch_count = option.values | map: 'swatch' | compact | size
+        assign opt_name_down = option.name | downcase | strip
+        assign is_color_opt = false
+        if opt_name_down == 'color' or opt_name_down == 'colour' or opt_name_down == 'колір'
+          assign is_color_opt = true
+        endif
+
         assign picker_type = block.settings.picker_type
 
-        if swatch_count > 0 and block.settings.swatch_shape != 'none'
+        if is_color_opt and block.settings.swatch_shape != 'none'
+          if block.settings.picker_type == 'dropdown'
+            assign picker_type = 'swatch_dropdown'
+          else
+            assign picker_type = 'figma_swatch'
+          endif
+        elsif swatch_count > 0 and block.settings.swatch_shape != 'none'
           if block.settings.picker_type == 'dropdown'
             assign picker_type = 'swatch_dropdown'
           else
@@ -33,7 +46,36 @@
           endif
         endif
       -%}
-      {%- if picker_type == 'swatch' -%}
+      {%- if is_color_opt == false and size_guide_rendered == false and block.settings.show_size_guide_links != false -%}
+        {%- assign size_guide_rendered = true -%}
+        <div class="figma-pdp-size-actions">
+          <button type="button" class="figma-pdp-size-action" data-open-modal="SizeFinderModal-{{ section.id }}">
+            <span class="svg-wrapper">{{- 'icon-ruler.svg' | inline_asset_content -}}</span>
+            <span>FIND MY SIZE</span>
+          </button>
+          <span class="figma-pdp-size-actions__sep" aria-hidden="true">|</span>
+          <button type="button" class="figma-pdp-size-action" data-open-modal="SizeChartModal-{{ section.id }}">
+            <span>SIZE CHART</span>
+          </button>
+        </div>
+      {%- endif -%}
+      {%- if picker_type == 'figma_swatch' -%}
+        <fieldset class="js product-form__input product-form__input--figma-swatch">
+          <legend class="form__label figma-pdp-option-label">
+            {{ option.name | upcase | escape }}:
+            <span class="figma-pdp-option-label__value" data-selected-value>
+              {{- option.selected_value | escape -}}
+            </span>
+          </legend>
+          <div class="figma-pdp-swatch-list">
+            {% render 'product-variant-options',
+              option: option,
+              block: block,
+              picker_type: picker_type
+            %}
+          </div>
+        </fieldset>
+      {%- elsif picker_type == 'swatch' -%}
         <fieldset class="js product-form__input product-form__input--swatch">
           <legend class="form__label">
             {{ option.name | escape }}:
@@ -48,13 +90,20 @@
           %}
         </fieldset>
       {%- elsif picker_type == 'button' -%}
-        <fieldset class="js product-form__input product-form__input--pill">
-          <legend class="form__label">{{ option.name | escape }}</legend>
-          {% render 'product-variant-options',
-            option: option,
-            block: block,
-            picker_type: picker_type
-          %}
+        <fieldset class="js product-form__input product-form__input--pill product-form__input--figma-pill">
+          <legend class="form__label figma-pdp-option-label figma-pdp-option-label--split">
+            <span>
+              {{ option.name | upcase | escape }}:
+              <span class="figma-pdp-option-label__value" data-selected-value>{{ option.selected_value | escape }}</span>
+            </span>
+          </legend>
+          <div class="figma-pdp-pill-list">
+            {% render 'product-variant-options',
+              option: option,
+              block: block,
+              picker_type: picker_type
+            %}
+          </div>
         </fieldset>
       {%- else -%}
         <div class="product-form__input product-form__input--dropdown">

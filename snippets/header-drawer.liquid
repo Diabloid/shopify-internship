@@ -170,9 +170,10 @@
               </a>
             {%- endif -%}
             {%- if section.settings.show_wishlist_icon -%}
-              <a href="{{ section.settings.wishlist_url | default: '/pages/wishlist' }}" class="menu-drawer__bottom-link">
+              <a href="{{ section.settings.wishlist_url | default: '/pages/wishlist' }}" class="menu-drawer__bottom-link" data-wishlist-open>
                 <span class="svg-wrapper">{{ 'icon-figma-wishlist.svg' | inline_asset_content }}</span>
                 <span>WISHLIST</span>
+                <span class="header__wishlist-count header__wishlist-count--inline" data-wishlist-count hidden>0</span>
               </a>
             {%- endif -%}
             {%- if show_country_selector or show_language_selector -%}

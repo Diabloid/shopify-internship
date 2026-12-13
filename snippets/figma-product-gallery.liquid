@@ -1,0 +1,277 @@
+{% doc %}
+  Renders the Figma-aligned Product Media Gallery:
+  - Desktop: 2-column 3:4 image grid with zoom lightbox support
+  - Mobile: Centered peeking horizontal slider with pagination dots
+
+  @param {string[]} variant_images - Image URLs attached to product variants.
+  @param {product} [product] - Current product object.
+  @param {object} [section] - Current section object.
+{% enddoc %}
+
+{%- liquid
+  assign media_count = product.media.size
+  assign initial_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media
+  assign media_fit = section.settings.media_fit | default: 'cover'
+-%}
+
+<media-gallery
+  id="MediaGallery-{{ section.id }}"
+  role="region"
+  class="figma-pdp-gallery{% if section.settings.enable_sticky_info %} product__column-sticky{% endif %}"
+  aria-label="{{ 'products.product.media.gallery_viewer' | t }}"
+  data-desktop-layout="{{ section.settings.gallery_layout }}"
+>
+  <div id="GalleryStatus-{{ section.id }}" class="visually-hidden" role="status"></div>
+
+  <figma-dots-slider
+    id="GalleryViewer-{{ section.id }}"
+    class="figma-pdp-gallery__viewer"
+    data-center-mobile="true"
+  >
+    <a class="skip-to-content-link button visually-hidden quick-add-hidden" href="#ProductInfo-{{ section.id }}">
+      {{ 'accessibility.skip_to_product_info' | t }}
+    </a>
+
+    <ul
+      id="Slider-Gallery-{{ section.id }}"
+      class="figma-pdp-gallery__list figma-pdp-gallery__list--fit-{{ media_fit }} list-unstyled{% if media_count == 1 %} figma-pdp-gallery__list--single{% endif %}"
+      data-slider-track
+      role="list"
+    >
+      {%- if initial_media != blank -%}
+        <li
+          id="Slide-{{ section.id }}-{{ initial_media.id }}"
+          class="figma-pdp-gallery__item is-active"
+          data-media-id="{{ section.id }}-{{ initial_media.id }}"
+          data-slider-slide
+        >
+          {%- if initial_media.media_type == 'video' or initial_media.media_type == 'external_video' -%}
+            <deferred-media
+              class="figma-pdp-gallery__frame figma-pdp-gallery__frame--video deferred-media"
+              data-media-id="{{ initial_media.id }}"
+            >
+              <button
+                id="Deferred-Poster-Modal-{{ initial_media.id }}"
+                class="deferred-media__poster figma-pdp-gallery__video-poster"
+                type="button"
+                aria-label="{{ 'products.product.media.play_video' | t }}"
+              >
+                <span class="figma-pdp-gallery__play-btn">
+                  {{- 'icon-play.svg' | inline_asset_content -}}
+                </span>
+                {{
+                  initial_media.preview_image
+                  | image_url: width: 1200
+                  | image_tag:
+                    class: 'figma-pdp-gallery__img',
+                    loading: 'eager',
+                    widths: '400, 600, 800, 1200',
+                    sizes: '(min-width: 990px) 400px, 263px',
+                    alt: initial_media.alt | default: product.title | escape
+                }}
+              </button>
+              <template>
+                {%- case initial_media.media_type -%}
+                  {%- when 'external_video' -%}
+                    {%- assign video_class = 'js-' | append: initial_media.host -%}
+                    {%- if initial_media.host == 'youtube' -%}
+                      {{
+                        initial_media
+                        | external_video_url: autoplay: true, loop: section.settings.enable_video_looping, playlist: initial_media.external_id
+                        | external_video_tag: class: video_class, loading: 'lazy'
+                      }}
+                    {%- else -%}
+                      {{
+                        initial_media
+                        | external_video_url: autoplay: true, loop: section.settings.enable_video_looping
+                        | external_video_tag: class: video_class, loading: 'lazy'
+                      }}
+                    {%- endif -%}
+                  {%- when 'video' -%}
+                    {{
+                      initial_media
+                      | media_tag: image_size: '1200x', autoplay: true, loop: section.settings.enable_video_looping, controls: true, preload: 'none'
+                    }}
+                {%- endcase -%}
+              </template>
+            </deferred-media>
+          {%- elsif section.settings.image_zoom != 'none' -%}
+            <modal-opener
+              class="figma-pdp-gallery__opener product__modal-opener product__modal-opener--{{ initial_media.media_type }}"
+              data-modal="#ProductModal-{{ section.id }}"
+            >
+              <button
+                class="figma-pdp-gallery__trigger product__media-toggle"
+                type="button"
+                aria-haspopup="dialog"
+                data-media-id="{{ initial_media.id }}"
+              >
+                <span class="visually-hidden">
+                  {{ 'products.product.media.open_media' | t: index: 1 }}
+                </span>
+              </button>
+              <div class="figma-pdp-gallery__frame">
+                {{
+                  initial_media
+                  | image_url: width: 1200
+                  | image_tag:
+                    class: 'figma-pdp-gallery__img',
+                    loading: 'eager',
+                    widths: '400, 600, 800, 1200',
+                    sizes: '(min-width: 990px) 400px, 263px',
+                    alt: initial_media.alt | default: product.title | escape
+                }}
+              </div>
+            </modal-opener>
+          {%- else -%}
+            <div class="figma-pdp-gallery__frame">
+              {{
+                initial_media
+                | image_url: width: 1200
+                | image_tag:
+                  class: 'figma-pdp-gallery__img',
+                  loading: 'eager',
+                  widths: '400, 600, 800, 1200',
+                  sizes: '(min-width: 990px) 400px, 263px',
+                  alt: initial_media.alt | default: product.title | escape
+              }}
+            </div>
+          {%- endif -%}
+        </li>
+      {%- endif -%}
+
+      {%- assign slide_index = 1 -%}
+      {%- for media in product.media -%}
+        {%- unless initial_media != blank and media.id == initial_media.id -%}
+          {%- assign slide_index = slide_index | plus: 1 -%}
+          <li
+            id="Slide-{{ section.id }}-{{ media.id }}"
+            class="figma-pdp-gallery__item{% if initial_media == blank and forloop.first %} is-active{% endif %}"
+            data-media-id="{{ section.id }}-{{ media.id }}"
+            data-slider-slide
+          >
+            {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
+              <deferred-media
+                class="figma-pdp-gallery__frame figma-pdp-gallery__frame--video deferred-media"
+                data-media-id="{{ media.id }}"
+              >
+                <button
+                  id="Deferred-Poster-Modal-{{ media.id }}"
+                  class="deferred-media__poster figma-pdp-gallery__video-poster"
+                  type="button"
+                  aria-label="{{ 'products.product.media.play_video' | t }}"
+                >
+                  <span class="figma-pdp-gallery__play-btn">
+                    {{- 'icon-play.svg' | inline_asset_content -}}
+                  </span>
+                  {{
+                    media.preview_image
+                    | image_url: width: 1200
+                    | image_tag:
+                      class: 'figma-pdp-gallery__img',
+                      loading: 'lazy',
+                      widths: '400, 600, 800, 1200',
+                      sizes: '(min-width: 990px) 400px, 263px',
+                      alt: media.alt | default: product.title | escape
+                  }}
+                </button>
+                <template>
+                  {%- case media.media_type -%}
+                    {%- when 'external_video' -%}
+                      {%- assign video_class = 'js-' | append: media.host -%}
+                      {%- if media.host == 'youtube' -%}
+                        {{
+                          media
+                          | external_video_url: autoplay: true, loop: section.settings.enable_video_looping, playlist: media.external_id
+                          | external_video_tag: class: video_class, loading: 'lazy'
+                        }}
+                      {%- else -%}
+                        {{
+                          media
+                          | external_video_url: autoplay: true, loop: section.settings.enable_video_looping
+                          | external_video_tag: class: video_class, loading: 'lazy'
+                        }}
+                      {%- endif -%}
+                    {%- when 'video' -%}
+                      {{
+                        media
+                        | media_tag: image_size: '1200x', autoplay: true, loop: section.settings.enable_video_looping, controls: true, preload: 'none'
+                      }}
+                  {%- endcase -%}
+                </template>
+              </deferred-media>
+            {%- else -%}
+              {%- if section.settings.image_zoom != 'none' -%}
+                <modal-opener
+                  class="figma-pdp-gallery__opener product__modal-opener product__modal-opener--image"
+                  data-modal="#ProductModal-{{ section.id }}"
+                >
+                  <button
+                    class="figma-pdp-gallery__trigger product__media-toggle"
+                    type="button"
+                    aria-haspopup="dialog"
+                    data-media-id="{{ media.id }}"
+                  >
+                    <span class="visually-hidden">
+                      {{ 'products.product.media.open_media' | t: index: slide_index }}
+                    </span>
+                  </button>
+                  <div class="figma-pdp-gallery__frame">
+                    {{
+                      media
+                      | image_url: width: 1200
+                      | image_tag:
+                        class: 'figma-pdp-gallery__img',
+                        loading: 'lazy',
+                        widths: '400, 600, 800, 1200',
+                        sizes: '(min-width: 990px) 400px, 263px',
+                        alt: media.alt | default: product.title | escape
+                    }}
+                  </div>
+                </modal-opener>
+              {%- else -%}
+                <div class="figma-pdp-gallery__frame">
+                  {{
+                    media
+                    | image_url: width: 1200
+                    | image_tag:
+                      class: 'figma-pdp-gallery__img',
+                      loading: 'lazy',
+                      widths: '400, 600, 800, 1200',
+                      sizes: '(min-width: 990px) 400px, 263px',
+                      alt: media.alt | default: product.title | escape
+                  }}
+                </div>
+              {%- endif -%}
+            {%- endif -%}
+          </li>
+        {%- endunless -%}
+      {%- endfor -%}
+
+      {%- if media_count == 0 -%}
+        <li class="figma-pdp-gallery__item is-active" data-slider-slide>
+          <div class="figma-pdp-gallery__frame">
+            {{ 'product-1' | placeholder_svg_tag: 'figma-pdp-gallery__img placeholder-svg' }}
+          </div>
+        </li>
+      {%- endif -%}
+    </ul>
+
+    {%- if media_count > 1 -%}
+      <div class="figma-dots-nav figma-dots-nav--mobile-only figma-pdp-gallery__dots">
+        {%- for i in (1..media_count) -%}
+          <button
+            type="button"
+            class="figma-dots-nav__btn{% if forloop.first %} is-active{% endif %}"
+            data-slider-dot
+            aria-label="View product image {{ i }}"
+            aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+          >
+            <span class="figma-dot-active">{{- 'icon-figma-dot-active.svg' | inline_asset_content -}}</span>
+            <span class="figma-dot-idle">{{- 'icon-figma-dot.svg' | inline_asset_content -}}</span>
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </figma-dots-slider>
+</media-gallery>

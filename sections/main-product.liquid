@@ -74,12 +74,16 @@
 
   {% assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' %}
   <product-component view-event-payload="{{ product | standard_event_data: 'view', context: 'page' | escape }}">
-    <div class="page-width">
-      <div class="product product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
-        <div class="grid__item product__media-wrapper">
-          {% render 'product-media-gallery', variant_images: variant_images %}
+    <div class="page-width{% if section.settings.figma_layout %} figma-pdp-container{% endif %}">
+      <div class="product product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }}{% if section.settings.figma_layout %} figma-pdp{% else %} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% endif %}{% endif %}{% if product.media.size == 0 %} product--no-media{% endif %}">
+        <div class="{% if section.settings.figma_layout %}figma-pdp__media{% else %}grid__item {% endif %}product__media-wrapper">
+          {%- if section.settings.figma_layout -%}
+            {% render 'figma-product-gallery', variant_images: variant_images, product: product, section: section %}
+          {%- else -%}
+            {% render 'product-media-gallery', variant_images: variant_images %}
+          {%- endif -%}
         </div>
-        <div class="product__info-wrapper grid__item{% if settings.page_width > 1400 and section.settings.media_size == "small" %} product__info-wrapper--extra-padding{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+        <div class="product__info-wrapper {% if section.settings.figma_layout %}figma-pdp__info{% else %}grid__item{% endif %}{% if settings.page_width > 1400 and section.settings.media_size == "small" %} product__info-wrapper--extra-padding{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
           <section
             id="ProductInfo-{{ section.id }}"
             class="product__info-container{% if section.settings.enable_sticky_info %} product__column-sticky{% endif %}"
@@ -90,6 +94,28 @@
               {%- case block.type -%}
                 {%- when '@app' -%}
                   {% render block %}
+                {%- when 'breadcrumbs' -%}
+                  {%- assign bc_col = collection -%}
+                  {%- if bc_col == blank -%}
+                    {%- for c in product.collections -%}
+                      {%- if c.handle != 'all' and c.handle != 'frontpage' -%}
+                        {%- assign bc_col = c -%}
+                        {%- break -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                  <nav class="figma-pdp-breadcrumbs" aria-label="Breadcrumb" {{ block.shopify_attributes }}>
+                    <a href="{{ routes.root_url }}" class="figma-pdp-breadcrumbs__link">Home</a>
+                    {%- if bc_col != blank -%}
+                      <span class="figma-pdp-breadcrumbs__dot" aria-hidden="true"></span>
+                      <a href="{{ bc_col.url }}" class="figma-pdp-breadcrumbs__link">{{ bc_col.title | escape }}</a>
+                    {%- elsif product.type != blank -%}
+                      <span class="figma-pdp-breadcrumbs__dot" aria-hidden="true"></span>
+                      <span class="figma-pdp-breadcrumbs__text">{{ product.type | escape }}</span>
+                    {%- endif -%}
+                    <span class="figma-pdp-breadcrumbs__dot" aria-hidden="true"></span>
+                    <span class="figma-pdp-breadcrumbs__current" aria-current="page">{{ product.title | escape }}</span>
+                  </nav>
                 {%- when 'text' -%}
                   <p
                     class="product__text inline-richtext{% if block.settings.text_style == 'uppercase' %} caption-with-letter-spacing{% elsif block.settings.text_style == 'subtitle' %} subtitle{% endif %}"
@@ -98,13 +124,23 @@
                     {{- block.settings.text -}}
                   </p>
                 {%- when 'title' -%}
-                  <div class="product__title" {{ block.shopify_attributes }}>
+                  {%- assign pdp_subtitle = product.metafields.custom.subtitle.value | default: product.type -%}
+                  {%- assign pdp_meta = product.metafields.custom.fit_info.value | default: product.vendor -%}
+                  <div class="product__title figma-pdp-title-wrap" {{ block.shopify_attributes }}>
                     <h1>{{ product.title | escape }}</h1>
                     <a href="{{ product.url }}" class="product__title">
                       <h2 class="h1">
                         {{ product.title | escape }}
                       </h2>
                     </a>
+                    {%- if section.settings.figma_layout -%}
+                      {%- if pdp_subtitle != blank -%}
+                        <p class="figma-pdp-subtitle">{{ pdp_subtitle | escape }}</p>
+                      {%- endif -%}
+                      {%- if pdp_meta != blank -%}
+                        <p class="figma-pdp-fit-meta">{{ pdp_meta | escape }}</p>
+                      {%- endif -%}
+                    {%- endif -%}
                   </div>
                 {%- when 'price' -%}
                   <div id="price-{{ section.id }}" role="status" {{ block.shopify_attributes }}>
@@ -193,14 +229,19 @@
                     {%- endif -%}
                   </p>
                 {%- when 'description' -%}
-                  {%- if product.description != blank -%}
-                    <div class="product__description rte quick-add-hidden" {{ block.shopify_attributes }}>
-                      {{ product.description }}
+                  {%- assign pdp_desc = product.metafields.custom.description_tab.value | default: product.description -%}
+                  {%- if pdp_desc != blank -%}
+                    <div class="product__description figma-pdp-description rte quick-add-hidden" {{ block.shopify_attributes }}>
+                      {%- if product.metafields.custom.description_tab.value != blank -%}
+                        <p>{{ product.metafields.custom.description_tab.value | escape | newline_to_br }}</p>
+                      {%- else -%}
+                        {{ product.description }}
+                      {%- endif -%}
                     </div>
                   {%- endif -%}
                 {%- when 'sku' -%}
                   <p
-                    class="product__sku{% if block.settings.text_style == 'uppercase' %} caption-with-letter-spacing{% elsif block.settings.text_style == 'subtitle' %} subtitle{% endif %}{% if product.selected_or_first_available_variant.sku.size == 0 %} visibility-hidden{% endif %}"
+                    class="product__sku figma-pdp-sku{% if block.settings.text_style == 'uppercase' %} caption-with-letter-spacing{% elsif block.settings.text_style == 'subtitle' %} subtitle{% endif %}{% if product.selected_or_first_available_variant.sku.size == 0 %} visibility-hidden{% endif %}"
                     id="Sku-{{ section.id }}"
                     role="status"
                     {{ block.shopify_attributes }}
@@ -211,23 +252,129 @@
                 {%- when 'custom_liquid' -%}
                   {{ block.settings.custom_liquid }}
                 {%- when 'collapsible_tab' -%}
-                  <div class="product__accordion accordion quick-add-hidden" {{ block.shopify_attributes }}>
-                    <details id="Details-{{ block.id }}-{{ section.id }}">
-                      <summary>
-                        <div class="summary__title">
-                          {% render 'icon-accordion', icon: block.settings.icon %}
-                          <h2 class="h4 accordion__title inline-richtext">
-                            {{ block.settings.heading | default: block.settings.page.title | escape }}
-                          </h2>
+                  {%- liquid
+                    assign mf_raw = ''
+                    if block.settings.metafield_key != blank
+                      assign mf_parts = block.settings.metafield_key | strip | split: '.'
+                      if mf_parts.size == 2
+                        assign mf_ns = mf_parts[0]
+                        assign mf_key = mf_parts[1]
+                        assign mf_obj = product.metafields[mf_ns][mf_key]
+                        if mf_obj != blank
+                          assign mf_raw = mf_obj.value | default: ''
+                        endif
+                      endif
+                    endif
+                  -%}
+                  {%- if mf_raw != blank or block.settings.content != blank or block.settings.page != blank -%}
+                    <div class="product__accordion figma-pdp-accordion accordion quick-add-hidden" {{ block.shopify_attributes }}>
+                      <details
+                        id="Details-{{ block.id }}-{{ section.id }}"
+                        {% if block.settings.open_by_default %}
+                          open
+                        {% endif %}
+                      >
+                        <summary>
+                          <div class="summary__title">
+                            {% render 'icon-accordion', icon: block.settings.icon %}
+                            <h2 class="h4 accordion__title inline-richtext">
+                              {{ block.settings.heading | default: block.settings.page.title | escape }}
+                            </h2>
+                          </div>
+                          <span class="figma-pdp-accordion__chevron">
+                            {{- 'icon-figma-chevron-down.svg' | inline_asset_content -}}
+                          </span>
+                        </summary>
+                        <div class="accordion__content rte" id="ProductAccordion-{{ block.id }}-{{ section.id }}">
+                          {%- if mf_raw != blank -%}
+                            {%- assign mf_lines = mf_raw | newline_to_br | split: '<br />' -%}
+                            {%- assign has_bullets = false -%}
+                            {%- for line in mf_lines -%}
+                              {%- assign t_line = line | strip -%}
+                              {%- assign first_two = t_line | slice: 0, 2 -%}
+                              {%- if first_two == '- ' -%}
+                                {%- assign has_bullets = true -%}
+                                {%- break -%}
+                              {%- endif -%}
+                            {%- endfor -%}
+                            {%- if has_bullets -%}
+                              <ul class="figma-pdp-accordion__list">
+                                {%- for line in mf_lines -%}
+                                  {%- assign t_line = line | strip -%}
+                                  {%- if t_line != blank -%}
+                                    {%- assign first_two = t_line | slice: 0, 2 -%}
+                                    <li>
+                                      {%- if first_two == '- ' -%}
+                                        {{ t_line | remove_first: '- ' | escape }}
+                                      {%- else -%}
+                                        {{ t_line | escape }}
+                                      {%- endif -%}
+                                    </li>
+                                  {%- endif -%}
+                                {%- endfor -%}
+                              </ul>
+                            {%- else -%}
+                              <p>{{ mf_raw | escape | newline_to_br }}</p>
+                            {%- endif -%}
+                          {%- endif -%}
+                          {{ block.settings.content }}
+                          {{ block.settings.page.content }}
                         </div>
-                        {{- 'icon-caret.svg' | inline_asset_content -}}
-                      </summary>
-                      <div class="accordion__content rte" id="ProductAccordion-{{ block.id }}-{{ section.id }}">
-                        {{ block.settings.content }}
-                        {{ block.settings.page.content }}
+                      </details>
+                    </div>
+                  {%- endif -%}
+                {%- when 'complete_your_look' -%}
+                  {%- assign cyl_collection = collections[block.settings.collection] -%}
+                  {%- if cyl_collection == blank -%}
+                    {%- assign cyl_collection = collections['all'] -%}
+                  {%- endif -%}
+                  {%- if cyl_collection != blank and cyl_collection.products_count > 0 -%}
+                    <div
+                      class="figma-pdp-complete figma-pdp-complete--{{ block.settings.visibility | default: 'mobile_only' }}"
+                      {{ block.shopify_attributes }}
+                    >
+                      <h2 class="figma-pdp-complete__heading">{{ block.settings.heading | default: 'COMPLETE YOUR LOOK' | escape }}</h2>
+                      <div class="figma-pdp-complete__wrap" data-complete-look-slider>
+                        <div class="figma-pdp-complete__track" data-complete-track>
+                          {%- assign shown_count = 0 -%}
+                          {%- for cyl_item in cyl_collection.products -%}
+                            {%- if cyl_item.id != product.id and shown_count < 6 -%}
+                              {%- assign shown_count = shown_count | plus: 1 -%}
+                              {%- assign cyl_media = cyl_item.featured_media -%}
+                              <a href="{{ cyl_item.url }}" class="figma-pdp-complete__card">
+                                <div class="figma-pdp-complete__media">
+                                  {%- if cyl_media != blank -%}
+                                    {{
+                                      cyl_media
+                                      | image_url: width: 400
+                                      | image_tag:
+                                        class: 'figma-pdp-complete__img',
+                                        loading: 'lazy',
+                                        widths: '200, 400',
+                                        sizes: '135px',
+                                        alt: cyl_item.title | escape
+                                    }}
+                                  {%- else -%}
+                                    {{ 'product-1' | placeholder_svg_tag: 'figma-pdp-complete__img placeholder-svg' }}
+                                  {%- endif -%}
+                                  <span class="figma-pdp-complete__dots" aria-hidden="true">•••</span>
+                                </div>
+                                <p class="figma-pdp-complete__title">{{ cyl_item.title | escape }}</p>
+                                {%- assign cyl_sub = cyl_item.product_type | default: cyl_item.vendor -%}
+                                {%- if cyl_sub != blank -%}
+                                  <p class="figma-pdp-complete__sub">{{ cyl_sub | escape }}</p>
+                                {%- endif -%}
+                                <p class="figma-pdp-complete__price">{{ cyl_item.price | money }}</p>
+                              </a>
+                            {%- endif -%}
+                          {%- endfor -%}
+                        </div>
+                        <button type="button" class="figma-pdp-complete__next" data-complete-next aria-label="Next item">
+                          {{- 'icon-figma-arrow.svg' | inline_asset_content -}}
+                        </button>
                       </div>
-                    </details>
-                  </div>
+                    </div>
+                  {%- endif -%}
                 {%- when 'quantity_selector' -%}
                   <div
                     id="Quantity-Form-{{ section.id }}"
@@ -723,6 +870,71 @@
         </modal-dialog>
       {%- endfor -%}
 
+      {%- if section.settings.figma_layout -%}
+        <div id="SizeFinderModal-{{ section.id }}" class="figma-info-modal" hidden role="dialog" aria-modal="true" aria-labelledby="SizeFinderTitle-{{ section.id }}">
+          <div class="figma-info-modal__backdrop" data-modal-close></div>
+          <div class="figma-info-modal__dialog">
+            <button type="button" class="figma-info-modal__close" data-modal-close aria-label="{{ 'accessibility.close' | t }}">
+              {{- 'icon-close.svg' | inline_asset_content -}}
+            </button>
+            <h2 id="SizeFinderTitle-{{ section.id }}" class="figma-info-modal__title">FIND MY SIZE</h2>
+            <p class="figma-info-modal__lead">Select your usual measurements to find your recommended fit for {{ product.title | escape }}.</p>
+            <form class="figma-size-finder" data-size-finder-form>
+              <label class="figma-size-finder__field">
+                <span>Chest / Bust (cm)</span>
+                <input type="number" min="70" max="140" value="94" name="chest" required>
+              </label>
+              <div class="figma-size-finder__field">
+                <span>Fit preference</span>
+                <div class="figma-size-finder__pills">
+                  <label class="figma-size-finder__pill">
+                    <input type="radio" name="fit" value="0" checked>
+                    <span>Standard</span>
+                  </label>
+                  <label class="figma-size-finder__pill">
+                    <input type="radio" name="fit" value="-1">
+                    <span>Snug</span>
+                  </label>
+                  <label class="figma-size-finder__pill">
+                    <input type="radio" name="fit" value="1">
+                    <span>Relaxed</span>
+                  </label>
+                </div>
+              </div>
+              <button type="submit" class="button button--primary">CALCULATE SIZE</button>
+              <p class="figma-size-finder__result" data-size-finder-result aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+
+        <div id="SizeChartModal-{{ section.id }}" class="figma-info-modal" hidden role="dialog" aria-modal="true" aria-labelledby="SizeChartTitle-{{ section.id }}">
+          <div class="figma-info-modal__backdrop" data-modal-close></div>
+          <div class="figma-info-modal__dialog">
+            <button type="button" class="figma-info-modal__close" data-modal-close aria-label="{{ 'accessibility.close' | t }}">
+              {{- 'icon-close.svg' | inline_asset_content -}}
+            </button>
+            <h2 id="SizeChartTitle-{{ section.id }}" class="figma-info-modal__title">SIZE CHART</h2>
+            <table class="figma-size-chart-table">
+              <thead>
+                <tr>
+                  <th>Size</th>
+                  <th>EU</th>
+                  <th>Chest (cm)</th>
+                  <th>Waist (cm)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>XS</td><td>34</td><td>82–86</td><td>64–68</td></tr>
+                <tr><td>S</td><td>36</td><td>87–91</td><td>69–73</td></tr>
+                <tr><td>M</td><td>38–40</td><td>92–97</td><td>74–79</td></tr>
+                <tr><td>L</td><td>42–44</td><td>98–104</td><td>80–86</td></tr>
+                <tr><td>XL</td><td>46</td><td>105–112</td><td>87–94</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {%- endif -%}
+
       {%- if product.media.size > 0 -%}
         <script src="{{ 'product-modal.js' | asset_url }}" defer="defer"></script>
         <script src="{{ 'media-gallery.js' | asset_url }}" defer="defer"></script>
@@ -916,6 +1128,12 @@
             }
           ],
           "default": "circle"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_size_guide_links",
+          "label": "Show Find My Size and Size Chart links",
+          "default": true
         }
       ]
     },
@@ -944,6 +1162,12 @@
           "default": true,
           "label": "t:sections.main-product.blocks.buy_buttons.settings.show_physical_stores.label",
           "info": "t:sections.main-product.blocks.buy_buttons.settings.show_physical_stores.info"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_wishlist_button",
+          "default": true,
+          "label": "Show Add to Wishlist button"
         }
       ]
     },
@@ -1220,9 +1444,55 @@
           "label": "t:sections.main-product.blocks.collapsible_tab.settings.content.label"
         },
         {
+          "type": "text",
+          "id": "metafield_key",
+          "label": "Product metafield (namespace.key)",
+          "info": "For example: custom.features, custom.fabric, custom.composition, custom.washing_method"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_by_default",
+          "label": "Open by default",
+          "default": false
+        },
+        {
           "type": "page",
           "id": "page",
           "label": "t:sections.main-product.blocks.collapsible_tab.settings.page.label"
+        }
+      ]
+    },
+    {
+      "type": "breadcrumbs",
+      "name": "Breadcrumbs",
+      "limit": 1
+    },
+    {
+      "type": "complete_your_look",
+      "name": "Complete your look slider",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "COMPLETE YOUR LOOK"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "select",
+          "id": "visibility",
+          "label": "Visibility",
+          "options": [
+            { "value": "mobile_only", "label": "Mobile only" },
+            { "value": "both", "label": "Desktop and mobile" },
+            { "value": "desktop_only", "label": "Desktop only" }
+          ],
+          "default": "mobile_only"
         }
       ]
     },
@@ -2151,6 +2421,12 @@
     }
   ],
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "figma_layout",
+      "default": true,
+      "label": "Use 2-column grid and mobile peeking gallery"
+    },
     {
       "type": "checkbox",
       "id": "enable_sticky_info",
