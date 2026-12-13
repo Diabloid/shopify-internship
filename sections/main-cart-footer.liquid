@@ -26,13 +26,13 @@
     <div class="cart__footer isolate section-{{ section.id }}-padding">
       {%- if settings.show_cart_note -%}
         <cart-note class="cart__note field">
-          <label for="Cart-note">{{ 'sections.cart.note' | t }}</label>
+          <label class="visually-hidden" for="Cart-note">{{ 'sections.cart.note' | t }}</label>
           <textarea
             class="text-area field__input"
             name="note"
             form="cart"
             id="Cart-note"
-            placeholder="{{ 'sections.cart.note' | t }}"
+            placeholder="Leave a note with your order"
           >{{ cart.note }}</textarea>
         </cart-note>
       {%- endif -%}
@@ -59,7 +59,7 @@
                 </div>
 
                 <div class="totals">
-                  <h2 class="totals__total">{{ 'sections.cart.estimated_total' | t }}</h2>
+                  <h2 class="totals__total">TOTAL:</h2>
                   <p class="totals__total-value">{{ cart.total_price | money_with_currency }}</p>
                 </div>
 
@@ -105,6 +105,9 @@
               </div>
             {%- else -%}
               <div class="cart__ctas" {{ block.shopify_attributes }}>
+                <a href="{{ routes.all_products_collection_url }}" class="figma-cart-page__continue">
+                  CONTINUE SHOPPING
+                </a>
                 <button
                   type="submit"
                   id="checkout"

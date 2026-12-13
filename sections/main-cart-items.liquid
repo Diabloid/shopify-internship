@@ -31,10 +31,7 @@
 >
   <div class="page-width">
     <div class="title-wrapper-with-link">
-      <h1 class="title title--primary">{{ 'sections.cart.title' | t }}</h1>
-      <a href="{{ routes.all_products_collection_url }}" class="underlined-link">
-        {{- 'general.continue_shopping' | t -}}
-      </a>
+      <h1 class="title title--primary">YOUR BASKET</h1>
     </div>
 
     <div class="cart__warnings">
@@ -62,13 +59,16 @@
               <thead>
                 <tr>
                   <th class="caption-with-letter-spacing" colspan="2" scope="col">
-                    {{ 'sections.cart.headings.product' | t }}
+                    <span class="visually-hidden">{{ 'sections.cart.headings.product' | t }}</span>
+                  </th>
+                  <th class="small-hide right caption-with-letter-spacing" colspan="1" scope="col">
+                    PRICE
                   </th>
                   <th class="medium-hide large-up-hide right caption-with-letter-spacing" colspan="1" scope="col">
                     {{ 'sections.cart.headings.total' | t }}
                   </th>
                   <th
-                    class="cart-items__heading--wide cart-items__heading--quantity small-hide caption-with-letter-spacing"
+                    class="cart-items__heading--wide cart-items__heading--quantity small-hide center caption-with-letter-spacing"
                     colspan="1"
                     scope="col"
                   >
@@ -120,8 +120,12 @@
                         -%}
                       </div>
 
+                      {%- if item.sku != blank -%}
+                        <p class="figma-cart-page__sku">{{ item.sku | escape }}</p>
+                      {%- endif -%}
+
                       {%- if item.original_price != item.final_price -%}
-                        <div class="cart-item__discounted-prices">
+                        <div class="cart-item__discounted-prices large-up-hide medium-hide">
                           <span class="visually-hidden">
                             {{ 'products.product.price.regular_price' | t }}
                           </span>
@@ -136,7 +140,7 @@
                           </strong>
                         </div>
                       {%- else -%}
-                        <div class="product-option">
+                        <div class="product-option large-up-hide medium-hide">
                           {{ item.original_price | money }}
                         </div>
                       {%- endif -%}
@@ -185,6 +189,15 @@
                           </li>
                         {%- endfor -%}
                       </ul>
+                    </td>
+
+                    <td class="cart-item__unit-price small-hide right">
+                      {%- if item.original_price != item.final_price -%}
+                        <s class="cart-item__old-price product-option">{{ item.original_price | money }}</s>
+                        <strong class="cart-item__final-price product-option">{{ item.final_price | money }}</strong>
+                      {%- else -%}
+                        <span class="product-option">{{ item.original_price | money }}</span>
+                      {%- endif -%}
                     </td>
 
                     <td class="cart-item__totals right medium-hide large-up-hide">
@@ -310,12 +323,10 @@
                           >
                             <a
                               href="{{ item.url_to_remove }}"
-                              class="button button--tertiary"
+                              class="button button--tertiary figma-cart-page__remove"
                               aria-label="{{ 'sections.cart.remove_title' | t: title: item.title | escape }}"
                             >
-                              <span class="svg-wrapper">
-                                {{- 'icon-remove.svg' | inline_asset_content -}}
-                              </span>
+                              <span>REMOVE</span>
                             </a>
                           </cart-remove-button>
                         </div>

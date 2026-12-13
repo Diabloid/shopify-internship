@@ -26,9 +26,19 @@
       class="drawer__inner gradient color-{{ settings.cart_color_scheme }}"
       role="dialog"
       aria-modal="true"
-      aria-label="{{ 'sections.cart.title' | t }}"
+      aria-label="YOUR CART"
       tabindex="-1"
     >
+      <button
+        class="drawer__close figma-cart-drawer__overlay-close"
+        type="button"
+        onclick="this.closest('cart-drawer').close()"
+        aria-label="{{ 'accessibility.close' | t }}"
+      >
+        <span class="svg-wrapper">
+          {{- 'icon-close.svg' | inline_asset_content -}}
+        </span>
+      </button>
       {%- if cart == empty -%}
         <div class="drawer__inner-empty">
           <div class="cart-drawer__warnings center{% if settings.cart_drawer_collection != blank %} cart-drawer__warnings--has-collection{% endif %}">
@@ -64,9 +74,9 @@
         </div>
       {%- endif -%}
       <div class="drawer__header">
-        <h2 class="drawer__heading">{{ 'sections.cart.title' | t }}</h2>
+        <h2 class="drawer__heading">YOUR CART</h2>
         <button
-          class="drawer__close"
+          class="drawer__close figma-cart-drawer__mobile-close"
           type="button"
           onclick="this.closest('cart-drawer').close()"
           aria-label="{{ 'accessibility.close' | t }}"
@@ -164,6 +174,10 @@
                               modal_id: cart_disclosure_modal_id
                             -%}
                           </div>
+
+                          {%- if item.sku != blank -%}
+                            <p class="figma-cart-drawer__sku">{{ item.sku | escape }}</p>
+                          {%- endif -%}
 
                           {%- if item.original_price != item.final_price -%}
                             <div class="cart-item__discounted-prices">
@@ -363,16 +377,14 @@
                               >
                                 <button
                                   type="button"
-                                  class="button button--tertiary cart-remove-button"
+                                  class="button button--tertiary cart-remove-button figma-cart-drawer__remove"
                                   aria-label="{{ 'sections.cart.remove_title' | t: title: item.title | escape }}"
                                   data-variant-id="{{ item.variant.id }}"
                                   {% if item.instructions and item.instructions.can_remove == false %}
                                     class="hidden"
                                   {% endif %}
                                 >
-                                  <span class="svg-wrapper">
-                                    {{- 'icon-remove.svg' | inline_asset_content -}}
-                                  </span>
+                                  <span>REMOVE</span>
                                 </button>
                               </cart-remove-button>
                             </div>
@@ -527,7 +539,7 @@
           </div>
 
           <div class="totals" role="status">
-            <h2 class="totals__total">{{ 'sections.cart.estimated_total' | t }}</h2>
+            <h2 class="totals__total">TOTAL</h2>
             <p class="totals__total-value">{{ cart.total_price | money_with_currency }}</p>
           </div>
 
@@ -586,6 +598,13 @@
             {% endif %}
           >
             {{ 'sections.cart.checkout' | t }}
+          </button>
+          <button
+            type="button"
+            class="figma-cart-drawer__continue"
+            onclick="this.closest('cart-drawer').close()"
+          >
+            CONTINUE SHOPPING
           </button>
         </div>
       </div>
