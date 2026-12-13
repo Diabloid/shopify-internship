@@ -8,15 +8,22 @@
 <section id="PromoBanner-{{ section.id }}" class="figma-promo-banner">
   {%- if section.settings.show_decorative_lines -%}
     <div class="figma-promo-banner__lines figma-promo-banner__lines--desktop" aria-hidden="true">
-      <span class="promo-line promo-line--1">{{- 'promo-line-1.svg' | inline_asset_content -}}</span>
-      <span class="promo-line promo-line--2">{{- 'promo-line-2.svg' | inline_asset_content -}}</span>
-      <span class="promo-line promo-line--3">{{- 'promo-line-3.svg' | inline_asset_content -}}</span>
-      <span class="promo-line promo-line--4">{{- 'promo-line-4.svg' | inline_asset_content -}}</span>
-      <span class="promo-line promo-line--5">{{- 'promo-line-5.svg' | inline_asset_content -}}</span>
-      <span class="promo-line promo-line--6">{{- 'promo-line-6.svg' | inline_asset_content -}}</span>
+      <span class="promo-line promo-line--1"><img src="{{ 'promo-line-1.svg' | asset_url }}" alt="" class="promo-line-img" loading="lazy"></span>
+      <span class="promo-line promo-line--2"><img src="{{ 'promo-line-2.svg' | asset_url }}" alt="" class="promo-line-img" loading="lazy"></span>
+      <span class="promo-line promo-line--3"><img src="{{ 'promo-line-3.svg' | asset_url }}" alt="" class="promo-line-img" loading="lazy"></span>
+      <span class="promo-line promo-line--4"><img src="{{ 'promo-line-4.svg' | asset_url }}" alt="" class="promo-line-img" loading="lazy"></span>
+      <span class="promo-line promo-line--5"><img src="{{ 'promo-line-5.svg' | asset_url }}" alt="" class="promo-line-img" loading="lazy"></span>
+      <span class="promo-line promo-line--6"><img src="{{ 'promo-line-6.svg' | asset_url }}" alt="" class="promo-line-img" loading="lazy"></span>
     </div>
     <div class="figma-promo-banner__lines figma-promo-banner__lines--mobile" aria-hidden="true">
-      {{- 'promo-banner-lines-mobile.svg' | inline_asset_content -}}
+      <img
+        src="{{ 'promo-banner-lines-mobile.svg' | asset_url }}"
+        alt=""
+        class="figma-promo-banner__mobile-img"
+        loading="lazy"
+        width="457"
+        height="609"
+      >
     </div>
   {%- endif -%}
 

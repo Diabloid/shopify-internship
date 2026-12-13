@@ -128,6 +128,10 @@ select,
 }
 
 /* Header */
+.section-header {
+  z-index: 20;
+}
+
 .section-header .header-wrapper {
   background-color: var(--color-brand-teal);
 }
@@ -2372,10 +2376,20 @@ select,
 
 .figma-card__media {
   position: relative;
+  isolation: isolate;
   aspect-ratio: 3 / 4;
   width: 100%;
   background-color: #f3f3f3;
   overflow: hidden;
+}
+
+.figma-hero-section,
+.figma-home-collection,
+.figma-promo-banner,
+.figma-collections-slider {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
 }
 
 .figma-home-collection--ratio-square .figma-card__media {
@@ -2603,13 +2617,14 @@ select,
   flex-wrap: wrap;
   align-items: center;
   gap: 0.8rem;
-  margin-top: 1.2rem;
+  margin-top: 0.8rem;
+  padding: 0.4rem;
 }
 
 @media screen and (min-width: 990px) {
   .figma-card__swatches {
     gap: 1.6rem;
-    margin-top: 1.2rem;
+    margin-top: 0.8rem;
   }
 }
 
@@ -2692,6 +2707,7 @@ select,
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   gap: 1.6rem;
+  padding-bottom: 0.4rem;
   scrollbar-width: none;
 }
 
@@ -2869,11 +2885,15 @@ select,
   display: block;
 }
 
-.figma-promo-banner__lines--mobile svg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.figma-promo-banner__mobile-img {
+  position: absolute;
+  top: -70.99%;
+  left: -13.33%;
+  width: 126.94%;
+  height: 202.87%;
+  max-width: none;
   display: block;
+  pointer-events: none;
 }
 
 .promo-line {
@@ -2881,7 +2901,8 @@ select,
   display: block;
 }
 
-.promo-line svg {
+.promo-line svg,
+.promo-line-img {
   width: 100%;
   height: 100%;
   display: block;
@@ -2927,12 +2948,12 @@ select,
   width: 100%;
   max-width: 144rem;
   margin: 0 auto;
-  padding: 3.2rem 1.6rem;
+  padding: 2rem 1.6rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2.4rem;
+  gap: 1.2rem;
   text-align: center;
 }
 
@@ -2940,21 +2961,21 @@ select,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.6rem;
+  gap: 1.2rem;
 }
 
 .figma-promo-banner__headings {
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  gap: 1.2rem;
 }
 
 .figma-promo-banner__eyebrow {
   margin: 0;
   font-family: var(--font-display-family);
   font-weight: 700;
-  font-size: 1.4rem;
-  line-height: 1.25;
+  font-size: 2rem;
+  line-height: 1.2;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--color-brand-white);
@@ -2974,7 +2995,7 @@ select,
   align-items: center;
   justify-content: center;
   min-height: 4.4rem;
-  padding: 1.4rem 2.8rem;
+  padding: 1.6rem 2.8rem;
   background-color: var(--color-brand-coral);
   color: var(--color-brand-white);
   font-family: var(--font-serif-family);
@@ -3002,7 +3023,11 @@ select,
 
   .figma-promo-banner__copy {
     align-items: flex-start;
-    gap: 2.2rem;
+    gap: 2.4rem;
+  }
+
+  .figma-promo-banner__headings {
+    gap: 0.4rem;
   }
 
   .figma-promo-banner__eyebrow {
