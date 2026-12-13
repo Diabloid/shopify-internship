@@ -1,84 +1,183 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "main_banners": {
+      "type": "main-banners",
       "blocks": {
-        "heading": {
-          "type": "heading",
+        "banner_1": {
+          "type": "banner",
           "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
+            "fallback_collection": "best-sellers",
+            "eyebrow": "",
+            "heading": "",
+            "subheading": "",
+            "button_label": "",
+            "link": "shopify://collections/best-sellers",
+            "content_alignment": "left",
+            "overlay_opacity": 0
           }
         },
-        "button": {
-          "type": "buttons",
+        "banner_2": {
+          "type": "banner",
           "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
+            "fallback_collection": "new-arrived",
+            "eyebrow": "",
+            "heading": "",
+            "subheading": "",
+            "button_label": "",
+            "link": "shopify://collections/new-arrived",
+            "content_alignment": "left",
+            "overlay_opacity": 0
+          }
+        },
+        "banner_3": {
+          "type": "banner",
+          "settings": {
+            "fallback_collection": "jackets",
+            "eyebrow": "",
+            "heading": "",
+            "subheading": "",
+            "button_label": "",
+            "link": "shopify://collections/jackets",
+            "content_alignment": "left",
+            "overlay_opacity": 0
           }
         }
       },
       "block_order": [
-        "heading",
-        "button"
+        "banner_1",
+        "banner_2",
+        "banner_3"
       ],
       "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
+        "layout_mode": "collage",
+        "mobile_collage_single": true,
+        "desktop_height": 624,
+        "mobile_height": 260,
+        "show_arrows": false,
+        "show_dots": false,
+        "autoplay_seconds": 0
       }
     },
-    "featured_collection": {
-      "type": "featured-collection",
+    "best_sellers": {
+      "type": "homepage-collection",
       "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "collection": "all",
-        "products_to_show": 8,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
+        "title": "BEST SELLERS",
+        "collection": "best-sellers",
+        "products_to_show": 4,
+        "mobile_layout": "slider",
+        "enable_slider": false,
+        "slider_type": "scroll_dots",
+        "image_ratio": "square",
+        "image_fit": "cover",
+        "show_vendor": true,
+        "show_swatches": true,
+        "view_all_label": "VIEW COLLECTION",
+        "view_all_url": "shopify://collections/best-sellers",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
+    },
+    "promo_banner": {
+      "type": "promo-banner",
+      "settings": {
+        "background_color": "#1f727c",
+        "show_decorative_lines": true,
+        "eyebrow": "LIMITED TIME ONLY",
+        "heading": "SALE UP TO 40% OFF",
+        "button_label": "SHOP NOW",
+        "button_link": "shopify://collections/sale",
+        "show_countdown": true,
+        "countdown_end": "2026-12-31 23:59:59",
+        "fallback_days": 99,
+        "fallback_hours": 14,
+        "fallback_mins": 36,
+        "fallback_secs": 56,
+        "label_days": "DAY",
+        "label_hours": "HOUR",
+        "label_mins": "MIN",
+        "label_secs": "SEC"
+      }
+    },
+    "new_arrived": {
+      "type": "homepage-collection",
+      "settings": {
+        "title": "NEW ARRIVED",
+        "collection": "new-arrived",
+        "products_to_show": 4,
+        "mobile_layout": "grid_2x2",
+        "enable_slider": false,
+        "slider_type": "track_arrows",
+        "image_ratio": "square",
+        "image_fit": "cover",
+        "show_vendor": true,
+        "show_swatches": true,
+        "view_all_label": "VIEW COLLECTION",
+        "view_all_url": "shopify://collections/new-arrived",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
+    },
+    "collections_slider": {
+      "type": "collections-slider",
+      "blocks": {
+        "col_women": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "women",
+            "custom_title": "Women"
+          }
+        },
+        "col_men": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "men",
+            "custom_title": "Men"
+          }
+        },
+        "col_jackets": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "jackets",
+            "custom_title": "Jackets"
+          }
+        },
+        "col_tops": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "tops-shirts",
+            "custom_title": "Tops & Shirts"
+          }
+        },
+        "col_knitwear": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "knitwear-sets",
+            "custom_title": "Knitwear & Sets"
+          }
+        }
+      },
+      "block_order": [
+        "col_women",
+        "col_men",
+        "col_jackets",
+        "col_tops",
+        "col_knitwear"
+      ],
+      "settings": {
+        "heading": "",
+        "show_arrows": true,
+        "show_dots": true,
+        "image_ratio": "square",
+        "padding_top": 72,
+        "padding_bottom": 72
       }
     }
   },
   "order": [
-    "image_banner",
-    "featured_collection"
+    "main_banners",
+    "best_sellers",
+    "promo_banner",
+    "new_arrived",
+    "collections_slider"
   ]
 }

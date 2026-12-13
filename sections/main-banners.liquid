@@ -1,0 +1,361 @@
+{%- style -%}
+  #HeroBanners-{{ section.id }} {
+    --hero-height-desktop: {{ section.settings.desktop_height }}px;
+    --hero-height-mobile: {{ section.settings.mobile_height }}px;
+  }
+{%- endstyle -%}
+
+<section
+  id="HeroBanners-{{ section.id }}"
+  class="figma-hero-section{% if section.settings.layout_mode == 'collage' %} figma-hero-section--collage{% if section.settings.mobile_collage_single %} figma-hero-section--collage-mobile-single{% endif %}{% endif %}"
+  aria-label="Featured banners"
+>
+  {%- if section.settings.layout_mode == 'collage' and section.blocks.size > 1 -%}
+    <div class="figma-hero-collage">
+      {%- for block in section.blocks limit: 3 -%}
+        {%- liquid
+          assign desktop_img = block.settings.image
+          assign mobile_img = block.settings.mobile_image | default: desktop_img
+          assign fallback_col = collections[block.settings.fallback_collection]
+          if desktop_img == blank and fallback_col != blank
+            assign desktop_img = fallback_col.featured_image | default: fallback_col.products.first.featured_media
+          endif
+          if mobile_img == blank
+            assign mobile_img = desktop_img
+          endif
+          assign slide_url = block.settings.link | default: fallback_col.url
+        -%}
+        <div class="figma-hero-collage__item figma-hero-collage__item--{{ forloop.index }}" {{ block.shopify_attributes }}>
+          {%- if slide_url != blank and block.settings.button_label == blank -%}
+            <a href="{{ slide_url }}" class="figma-hero-slide__cover-link" aria-label="{{ block.settings.heading | default: fallback_col.title | escape }}">
+          {%- endif -%}
+
+          <div class="figma-hero-slide__media">
+            {%- if desktop_img != blank -%}
+              {{
+                desktop_img
+                | image_url: width: 1600
+                | image_tag:
+                  class: 'figma-hero-slide__img figma-hero-slide__img--desktop',
+                  loading: 'eager',
+                  widths: '750, 1100, 1440, 1800',
+                  sizes: '(min-width: 990px) 65vw, 100vw',
+                  alt: desktop_img.alt | default: block.settings.heading | default: shop.name | escape
+              }}
+              {{
+                mobile_img
+                | image_url: width: 900
+                | image_tag:
+                  class: 'figma-hero-slide__img figma-hero-slide__img--mobile',
+                  loading: 'eager',
+                  widths: '360, 540, 750',
+                  sizes: '100vw',
+                  alt: mobile_img.alt | default: block.settings.heading | default: shop.name | escape
+              }}
+            {%- else -%}
+              {{ 'lifestyle-1' | placeholder_svg_tag: 'figma-hero-slide__img placeholder-svg' }}
+            {%- endif -%}
+            {%- if block.settings.overlay_opacity > 0 -%}
+              <span
+                class="figma-hero-slide__overlay"
+                style="--overlay-alpha: {{ block.settings.overlay_opacity | divided_by: 100.0 }};"
+              ></span>
+            {%- endif -%}
+          </div>
+
+          {%- if block.settings.eyebrow != blank or block.settings.heading != blank or block.settings.button_label != blank -%}
+            <div class="figma-hero-slide__content figma-hero-slide__content--{{ block.settings.content_alignment }}">
+              {%- if block.settings.eyebrow != blank -%}
+                <p class="figma-hero-slide__eyebrow">{{ block.settings.eyebrow | escape }}</p>
+              {%- endif -%}
+              {%- if block.settings.heading != blank -%}
+                {%- if forloop.first -%}
+                  <h1 class="figma-hero-slide__heading">{{ block.settings.heading | escape }}</h1>
+                {%- else -%}
+                  <h2 class="figma-hero-slide__heading figma-hero-slide__heading--sm">{{ block.settings.heading | escape }}</h2>
+                {%- endif -%}
+              {%- endif -%}
+              {%- if block.settings.subheading != blank -%}
+                <p class="figma-hero-slide__subheading">{{ block.settings.subheading | escape }}</p>
+              {%- endif -%}
+              {%- if block.settings.button_label != blank -%}
+                <a href="{{ slide_url | default: routes.all_products_collection_url }}" class="figma-hero-slide__btn button">
+                  {{- block.settings.button_label | escape -}}
+                </a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+
+          {%- if slide_url != blank and block.settings.button_label == blank -%}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  {%- else -%}
+    <figma-dots-slider
+      class="figma-hero-slider"
+      data-autoplay="{{ section.settings.autoplay_seconds }}"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Homepage hero banners"
+    >
+      <div class="figma-hero-slider__track" data-slider-track>
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign desktop_img = block.settings.image
+            assign mobile_img = block.settings.mobile_image | default: desktop_img
+            assign fallback_col = collections[block.settings.fallback_collection]
+            if desktop_img == blank and fallback_col != blank
+              assign desktop_img = fallback_col.featured_image | default: fallback_col.products.first.featured_media
+            endif
+            if mobile_img == blank
+              assign mobile_img = desktop_img
+            endif
+            assign slide_url = block.settings.link | default: fallback_col.url
+          -%}
+          <div
+            class="figma-hero-slide"
+            data-slider-slide
+            role="group"
+            aria-roledescription="slide"
+            aria-label="{{ forloop.index }} of {{ section.blocks.size }}"
+            {{ block.shopify_attributes }}
+          >
+            <div class="figma-hero-slide__media">
+              {%- if desktop_img != blank -%}
+                {{
+                  desktop_img
+                  | image_url: width: 1920
+                  | image_tag:
+                    class: 'figma-hero-slide__img figma-hero-slide__img--desktop',
+                    loading: 'eager',
+                    widths: '750, 1100, 1440, 1920',
+                    sizes: '100vw',
+                    alt: desktop_img.alt | default: block.settings.heading | default: shop.name | escape
+                }}
+                {{
+                  mobile_img
+                  | image_url: width: 900
+                  | image_tag:
+                    class: 'figma-hero-slide__img figma-hero-slide__img--mobile',
+                    loading: 'eager',
+                    widths: '360, 540, 750',
+                    sizes: '100vw',
+                    alt: mobile_img.alt | default: block.settings.heading | default: shop.name | escape
+                }}
+              {%- else -%}
+                {{ 'lifestyle-1' | placeholder_svg_tag: 'figma-hero-slide__img placeholder-svg' }}
+              {%- endif -%}
+              {%- if block.settings.overlay_opacity > 0 -%}
+                <span
+                  class="figma-hero-slide__overlay"
+                  style="--overlay-alpha: {{ block.settings.overlay_opacity | divided_by: 100.0 }};"
+                ></span>
+              {%- endif -%}
+            </div>
+
+            {%- if block.settings.eyebrow != blank or block.settings.heading != blank or block.settings.button_label != blank -%}
+              <div class="figma-hero-slide__container">
+                <div class="figma-hero-slide__content figma-hero-slide__content--{{ block.settings.content_alignment }}">
+                  {%- if block.settings.eyebrow != blank -%}
+                    <p class="figma-hero-slide__eyebrow">{{ block.settings.eyebrow | escape }}</p>
+                  {%- endif -%}
+                  {%- if block.settings.heading != blank -%}
+                    {%- if forloop.first -%}
+                      <h1 class="figma-hero-slide__heading">{{ block.settings.heading | escape }}</h1>
+                    {%- else -%}
+                      <h2 class="figma-hero-slide__heading">{{ block.settings.heading | escape }}</h2>
+                    {%- endif -%}
+                  {%- endif -%}
+                  {%- if block.settings.subheading != blank -%}
+                    <p class="figma-hero-slide__subheading">{{ block.settings.subheading | escape }}</p>
+                  {%- endif -%}
+                  {%- if block.settings.button_label != blank -%}
+                    <a href="{{ slide_url | default: routes.all_products_collection_url }}" class="figma-hero-slide__btn button">
+                      {{- block.settings.button_label | escape -}}
+                    </a>
+                  {%- endif -%}
+                </div>
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+
+      {%- if section.blocks.size > 1 -%}
+        {%- if section.settings.show_arrows -%}
+          <button type="button" class="figma-hero-slider__arrow figma-hero-slider__arrow--prev" data-slider-prev aria-label="Previous banner">
+            {{- 'icon-figma-arrow.svg' | inline_asset_content -}}
+          </button>
+          <button type="button" class="figma-hero-slider__arrow figma-hero-slider__arrow--next" data-slider-next aria-label="Next banner">
+            {{- 'icon-figma-arrow.svg' | inline_asset_content -}}
+          </button>
+        {%- endif -%}
+
+        {%- if section.settings.show_dots -%}
+          <div class="figma-dots-nav figma-dots-nav--overlay">
+            {%- for block in section.blocks -%}
+              <button
+                type="button"
+                class="figma-dots-nav__btn{% if forloop.first %} is-active{% endif %}"
+                data-slider-dot
+                aria-label="Go to banner {{ forloop.index }}"
+                aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+              >
+                <span class="figma-dot-active">{{- 'icon-figma-dot-active.svg' | inline_asset_content -}}</span>
+                <span class="figma-dot-idle">{{- 'icon-figma-dot.svg' | inline_asset_content -}}</span>
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+    </figma-dots-slider>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Main banners",
+  "tag": "section",
+  "class": "section-main-banners",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout_mode",
+      "label": "Layout style",
+      "options": [
+        { "value": "slider", "label": "Full-width banner slider" },
+        { "value": "collage", "label": "Editorial 1+2 collage" }
+      ],
+      "default": "collage"
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_collage_single",
+      "label": "Show only primary banner on mobile in collage mode",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "min": 400,
+      "max": 800,
+      "step": 8,
+      "unit": "px",
+      "label": "Desktop height",
+      "default": 624
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "min": 220,
+      "max": 540,
+      "step": 10,
+      "unit": "px",
+      "label": "Mobile height",
+      "default": 260
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show slider arrows on desktop",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show pagination dots",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_seconds",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Autoplay interval (0 = off)",
+      "default": 5
+    }
+  ],
+  "blocks": [
+    {
+      "type": "banner",
+      "name": "Banner slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Desktop image"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile image"
+        },
+        {
+          "type": "collection",
+          "id": "fallback_collection",
+          "label": "Fallback collection (image & link)"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow label"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "text",
+          "id": "subheading",
+          "label": "Subheading"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Button / Banner link"
+        },
+        {
+          "type": "select",
+          "id": "content_alignment",
+          "label": "Text alignment",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "min": 0,
+          "max": 70,
+          "step": 5,
+          "unit": "%",
+          "label": "Image dark overlay",
+          "default": 0
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Main banners",
+      "blocks": [
+        { "type": "banner" },
+        { "type": "banner" }
+      ]
+    }
+  ]
+}
+{% endschema %}

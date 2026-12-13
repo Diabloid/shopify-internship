@@ -394,6 +394,7 @@
     {%- endif -%}
 
     {{ 'theme-custom.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'homepage-components.js' | asset_url }}" defer="defer"></script>
 
     <script>
       if (Shopify.designMode) {

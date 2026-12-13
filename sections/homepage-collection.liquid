@@ -1,0 +1,254 @@
+{%- style -%}
+  #HomepageCollection-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top | times: 0.5 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.5 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 990px) {
+    #HomepageCollection-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign target_collection = section.settings.collection
+  assign limit_count = section.settings.products_to_show | default: 4
+  assign view_url = section.settings.view_all_url | default: target_collection.url | default: routes.all_products_collection_url
+  assign use_slider = false
+  if section.settings.enable_slider or section.settings.mobile_layout == 'slider'
+    assign use_slider = true
+  endif
+-%}
+
+<section id="HomepageCollection-{{ section.id }}" class="figma-home-collection figma-home-collection--ratio-{{ section.settings.image_ratio | default: 'square' }} figma-home-collection--fit-{{ section.settings.image_fit | default: 'cover' }}">
+  <div class="figma-home-collection__inner">
+    {%- if section.settings.title != blank -%}
+      <h2 class="figma-home-collection__heading">{{ section.settings.title | escape }}</h2>
+    {%- endif -%}
+
+    {%- if section.settings.enable_slider and section.settings.slider_type == 'track_arrows' -%}
+      <figma-track-slider
+        class="figma-track-slider"
+        data-desktop-cols="4"
+        data-mobile-cols="2"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="{{ section.settings.title | default: 'Products carousel' | escape }}"
+      >
+        <div class="figma-track-slider__controls">
+          <button type="button" class="figma-track-slider__arrow figma-track-slider__arrow--prev" data-track-prev aria-label="Previous products">
+            {{- 'icon-figma-arrow.svg' | inline_asset_content -}}
+          </button>
+          <span class="figma-track-slider__counter" data-track-counter>1 / 1</span>
+          <button type="button" class="figma-track-slider__arrow figma-track-slider__arrow--next" data-track-next aria-label="Next products">
+            {{- 'icon-figma-arrow.svg' | inline_asset_content -}}
+          </button>
+        </div>
+
+        <div class="figma-track-slider__viewport" data-track-viewport>
+          <ul class="figma-track-slider__list list-unstyled" data-track-list role="list">
+            {%- if target_collection != blank and target_collection.products_count > 0 -%}
+              {%- for product in target_collection.products limit: limit_count -%}
+                <li class="figma-track-slider__item" data-track-slide>
+                  {% render 'figma-product-card',
+                    card_product: product,
+                    show_vendor: section.settings.show_vendor,
+                    show_swatches: section.settings.show_swatches
+                  %}
+                </li>
+              {%- endfor -%}
+            {%- endif -%}
+          </ul>
+        </div>
+      </figma-track-slider>
+    {%- elsif section.settings.mobile_layout == 'slider' or section.settings.enable_slider -%}
+      <figma-dots-slider
+        class="figma-dots-products{% if section.settings.enable_slider %} figma-dots-products--all-viewports{% endif %}"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="{{ section.settings.title | default: 'Products slider' | escape }}"
+      >
+        <ul class="figma-home-collection__grid figma-home-collection__grid--mobile-slider list-unstyled" data-slider-track role="list">
+          {%- if target_collection != blank and target_collection.products_count > 0 -%}
+            {%- for product in target_collection.products limit: limit_count -%}
+              <li class="figma-home-collection__item" data-slider-slide>
+                {% render 'figma-product-card',
+                  card_product: product,
+                  show_vendor: section.settings.show_vendor,
+                  show_swatches: section.settings.show_swatches
+                %}
+              </li>
+            {%- endfor -%}
+          {%- endif -%}
+        </ul>
+
+        {%- if target_collection != blank and target_collection.products_count > 1 -%}
+          <div class="figma-dots-nav figma-dots-nav--mobile-only{% if section.settings.enable_slider %} figma-dots-nav--visible{% endif %}">
+            {%- assign dots_count = target_collection.products_count | at_most: limit_count -%}
+            {%- for i in (1..dots_count) -%}
+              <button
+                type="button"
+                class="figma-dots-nav__btn{% if forloop.first %} is-active{% endif %}"
+                data-slider-dot
+                aria-label="Go to product {{ i }}"
+                aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+              >
+                <span class="figma-dot-active">{{- 'icon-figma-dot-active.svg' | inline_asset_content -}}</span>
+                <span class="figma-dot-idle">{{- 'icon-figma-dot.svg' | inline_asset_content -}}</span>
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </figma-dots-slider>
+    {%- else -%}
+      <ul class="figma-home-collection__grid figma-home-collection__grid--mobile-2x2 list-unstyled" role="list">
+        {%- if target_collection != blank and target_collection.products_count > 0 -%}
+          {%- for product in target_collection.products limit: limit_count -%}
+            <li class="figma-home-collection__item">
+              {% render 'figma-product-card',
+                card_product: product,
+                show_vendor: section.settings.show_vendor,
+                show_swatches: section.settings.show_swatches
+              %}
+            </li>
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if section.settings.view_all_label != blank -%}
+      <div class="figma-home-collection__footer{% if section.settings.mobile_layout == 'grid_2x2' and use_slider == false %} figma-home-collection__footer--right-mobile{% endif %}">
+        <a href="{{ view_url }}" class="figma-home-collection__view-all">
+          {{- section.settings.view_all_label | escape -}}
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Homepage collection",
+  "tag": "section",
+  "class": "section-homepage-collection",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "BEST SELLERS"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "label": "Products to show",
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile layout (when optional desktop slider is off)",
+      "options": [
+        { "value": "slider", "label": "Horizontal slider with dots" },
+        { "value": "grid_2x2", "label": "2x2 Grid" }
+      ],
+      "default": "slider"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_slider",
+      "label": "Enable slider across all screens (optional)",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "slider_type",
+      "label": "Slider type",
+      "options": [
+        { "value": "scroll_dots", "label": "Scroll-snap with Figma dots" },
+        { "value": "track_arrows", "label": "Transform track carousel with arrows" }
+      ],
+      "default": "scroll_dots"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Card image proportion",
+      "options": [
+        { "value": "square", "label": "Square 1:1 (best for wide photos)" },
+        { "value": "portrait", "label": "Portrait 3:4 (Figma)" },
+        { "value": "landscape", "label": "Landscape 4:3 (minimal crop)" }
+      ],
+      "default": "square"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Card image fit",
+      "options": [
+        { "value": "cover", "label": "Fill card (top-centered crop)" },
+        { "value": "contain", "label": "Show full image without crop" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show product vendor",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_swatches",
+      "label": "Show color swatches",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View collection link label",
+      "default": "View Collection"
+    },
+    {
+      "type": "url",
+      "id": "view_all_url",
+      "label": "Custom link override"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 72
+    }
+  ],
+  "presets": [
+    {
+      "name": "Homepage collection"
+    }
+  ]
+}
+{% endschema %}

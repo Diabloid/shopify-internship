@@ -1,0 +1,210 @@
+{%- style -%}
+  #PromoBanner-{{ section.id }} {
+    background-color: {{ section.settings.background_color }};
+    --promo-bg: {{ section.settings.background_color }};
+  }
+{%- endstyle -%}
+
+<section id="PromoBanner-{{ section.id }}" class="figma-promo-banner">
+  {%- if section.settings.show_decorative_lines -%}
+    <div class="figma-promo-banner__lines figma-promo-banner__lines--desktop" aria-hidden="true">
+      <span class="promo-line promo-line--1">{{- 'promo-line-1.svg' | inline_asset_content -}}</span>
+      <span class="promo-line promo-line--2">{{- 'promo-line-2.svg' | inline_asset_content -}}</span>
+      <span class="promo-line promo-line--3">{{- 'promo-line-3.svg' | inline_asset_content -}}</span>
+      <span class="promo-line promo-line--4">{{- 'promo-line-4.svg' | inline_asset_content -}}</span>
+      <span class="promo-line promo-line--5">{{- 'promo-line-5.svg' | inline_asset_content -}}</span>
+      <span class="promo-line promo-line--6">{{- 'promo-line-6.svg' | inline_asset_content -}}</span>
+    </div>
+    <div class="figma-promo-banner__lines figma-promo-banner__lines--mobile" aria-hidden="true">
+      {{- 'promo-banner-lines-mobile.svg' | inline_asset_content -}}
+    </div>
+  {%- endif -%}
+
+  <div class="figma-promo-banner__inner">
+    <div class="figma-promo-banner__copy">
+      <div class="figma-promo-banner__headings">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="figma-promo-banner__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="figma-promo-banner__heading">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.button_label != blank -%}
+        <a
+          href="{{ section.settings.button_link | default: routes.all_products_collection_url }}"
+          class="figma-promo-banner__btn"
+        >
+          {{- section.settings.button_label | escape -}}
+        </a>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.show_countdown -%}
+      {%- liquid
+        assign d_str = section.settings.fallback_days | plus: 0 | prepend: '00' | slice: -2, 2
+        assign h_str = section.settings.fallback_hours | plus: 0 | prepend: '00' | slice: -2, 2
+        assign m_str = section.settings.fallback_mins | plus: 0 | prepend: '00' | slice: -2, 2
+        assign s_str = section.settings.fallback_secs | plus: 0 | prepend: '00' | slice: -2, 2
+      -%}
+      <figma-countdown
+        class="figma-promo-countdown"
+        data-end-date="{{ section.settings.countdown_end | escape }}"
+        aria-label="Sale countdown timer"
+      >
+        <div class="figma-promo-countdown__unit">
+          <div class="figma-promo-countdown__digits">
+            <span class="figma-promo-countdown__digit" data-digit="d1">{{ d_str | slice: 0 }}</span>
+            <span class="figma-promo-countdown__digit" data-digit="d2">{{ d_str | slice: 1 }}</span>
+          </div>
+          <span class="figma-promo-countdown__label">{{ section.settings.label_days | default: 'DAY' | escape }}</span>
+        </div>
+
+        <span class="figma-promo-countdown__sep" aria-hidden="true">:</span>
+
+        <div class="figma-promo-countdown__unit">
+          <div class="figma-promo-countdown__digits">
+            <span class="figma-promo-countdown__digit" data-digit="h1">{{ h_str | slice: 0 }}</span>
+            <span class="figma-promo-countdown__digit" data-digit="h2">{{ h_str | slice: 1 }}</span>
+          </div>
+          <span class="figma-promo-countdown__label">{{ section.settings.label_hours | default: 'HOUR' | escape }}</span>
+        </div>
+
+        <span class="figma-promo-countdown__sep" aria-hidden="true">:</span>
+
+        <div class="figma-promo-countdown__unit">
+          <div class="figma-promo-countdown__digits">
+            <span class="figma-promo-countdown__digit" data-digit="m1">{{ m_str | slice: 0 }}</span>
+            <span class="figma-promo-countdown__digit" data-digit="m2">{{ m_str | slice: 1 }}</span>
+          </div>
+          <span class="figma-promo-countdown__label">{{ section.settings.label_mins | default: 'MIN' | escape }}</span>
+        </div>
+
+        <span class="figma-promo-countdown__sep" aria-hidden="true">:</span>
+
+        <div class="figma-promo-countdown__unit">
+          <div class="figma-promo-countdown__digits">
+            <span class="figma-promo-countdown__digit" data-digit="s1">{{ s_str | slice: 0 }}</span>
+            <span class="figma-promo-countdown__digit" data-digit="s2">{{ s_str | slice: 1 }}</span>
+          </div>
+          <span class="figma-promo-countdown__label">{{ section.settings.label_secs | default: 'SEC' | escape }}</span>
+        </div>
+      </figma-countdown>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Promo banner",
+  "tag": "section",
+  "class": "section-promo-banner",
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#1f727c"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_decorative_lines",
+      "label": "Show decorative line art",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "LIMITED TIME ONLY"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "SALE UP TO 40% OFF"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "SHOP NOW"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Countdown timer"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_countdown",
+      "label": "Show countdown",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "countdown_end",
+      "label": "End date (YYYY-MM-DD HH:MM:SS)",
+      "default": "2026-12-31 23:59:59"
+    },
+    {
+      "type": "number",
+      "id": "fallback_days",
+      "label": "Initial days",
+      "default": 99
+    },
+    {
+      "type": "number",
+      "id": "fallback_hours",
+      "label": "Initial hours",
+      "default": 14
+    },
+    {
+      "type": "number",
+      "id": "fallback_mins",
+      "label": "Initial minutes",
+      "default": 36
+    },
+    {
+      "type": "number",
+      "id": "fallback_secs",
+      "label": "Initial seconds",
+      "default": 56
+    },
+    {
+      "type": "text",
+      "id": "label_days",
+      "label": "Days label",
+      "default": "DAY"
+    },
+    {
+      "type": "text",
+      "id": "label_hours",
+      "label": "Hours label",
+      "default": "HOUR"
+    },
+    {
+      "type": "text",
+      "id": "label_mins",
+      "label": "Minutes label",
+      "default": "MIN"
+    },
+    {
+      "type": "text",
+      "id": "label_secs",
+      "label": "Seconds label",
+      "default": "SEC"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Promo banner"
+    }
+  ]
+}
+{% endschema %}
