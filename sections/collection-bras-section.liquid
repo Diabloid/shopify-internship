@@ -1,0 +1,170 @@
+{%- liquid
+  assign subcollections = collection.metafields.custom.bras_section.value
+  if subcollections == blank
+    assign subcollections = shop.metaobjects.bras_section.values
+  endif
+
+  assign heading_text = section.settings.heading_override | default: collection.title
+  assign description_text = section.settings.description_override | default: collection.description
+-%}
+
+<section id="CollectionIntro-{{ section.id }}" class="figma-col-intro">
+  <div class="figma-col-intro__inner">
+    <div class="figma-col-intro__header">
+      {%- if heading_text != blank -%}
+        <h1 class="figma-col-intro__title">{{ heading_text | escape }}</h1>
+      {%- endif -%}
+      {%- if description_text != blank -%}
+        <div class="figma-col-intro__description">{{ description_text }}</div>
+      {%- elsif section.settings.fallback_description != blank -%}
+        <p class="figma-col-intro__description">{{ section.settings.fallback_description | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="figma-col-subgrid figma-col-subgrid--ratio-{{ section.settings.card_ratio }}" role="list">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign item_col = block.settings.collection
+            assign item_img = block.settings.image | default: item_col.image | default: item_col.products.first.featured_media
+            assign item_title = block.settings.title | default: item_col.title
+            assign item_link = block.settings.link | default: item_col.url | default: routes.all_products_collection_url
+          -%}
+          <li class="figma-col-subcard" {{ block.shopify_attributes }}>
+            <a href="{{ item_link }}" class="figma-col-subcard__link">
+              <div class="figma-col-subcard__media">
+                {%- if item_img != blank -%}
+                  {{
+                    item_img
+                    | image_url: width: 800
+                    | image_tag:
+                      class: 'figma-col-subcard__img',
+                      loading: 'lazy',
+                      widths: '300, 450, 600, 800',
+                      sizes: '(min-width: 990px) 220px, 46vw',
+                      alt: item_img.alt | default: item_title | escape
+                  }}
+                {%- else -%}
+                  {{ 'collection-1' | placeholder_svg_tag: 'figma-col-subcard__img placeholder-svg' }}
+                {%- endif -%}
+              </div>
+              {%- if item_title != blank -%}
+                <span class="figma-col-subcard__label">{{ item_title | escape }}</span>
+              {%- endif -%}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- elsif subcollections != blank -%}
+      <ul class="figma-col-subgrid figma-col-subgrid--ratio-{{ section.settings.card_ratio }}" role="list">
+        {%- for item in subcollections limit: section.settings.max_items -%}
+          {%- assign item_img = item.image.value | default: item.image -%}
+          {%- assign item_text = item.text.value | default: item.text -%}
+          {%- assign item_link = item.link.value | default: item.link | default: routes.all_products_collection_url -%}
+          <li class="figma-col-subcard">
+            <a href="{{ item_link }}" class="figma-col-subcard__link">
+              <div class="figma-col-subcard__media">
+                {%- if item_img != blank -%}
+                  {{
+                    item_img
+                    | image_url: width: 800
+                    | image_tag:
+                      class: 'figma-col-subcard__img',
+                      loading: 'lazy',
+                      widths: '300, 450, 600, 800',
+                      sizes: '(min-width: 990px) 220px, 46vw',
+                      alt: item_text | escape
+                  }}
+                {%- else -%}
+                  {{ 'collection-1' | placeholder_svg_tag: 'figma-col-subcard__img placeholder-svg' }}
+                {%- endif -%}
+              </div>
+              {%- if item_text != blank -%}
+                <span class="figma-col-subcard__label">{{ item_text | escape }}</span>
+              {%- endif -%}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Subcategory cards",
+  "tag": "section",
+  "class": "section-collection-bras",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading_override",
+      "label": "Heading override (uses collection title if empty)"
+    },
+    {
+      "type": "richtext",
+      "id": "description_override",
+      "label": "Description override"
+    },
+    {
+      "type": "text",
+      "id": "fallback_description",
+      "label": "Fallback description (when collection has none)",
+      "default": "Curated everyday silhouettes crafted for effortless fit, comfort, and timeless layering."
+    },
+    {
+      "type": "select",
+      "id": "card_ratio",
+      "label": "Subcategory image proportion",
+      "options": [
+        { "value": "square", "label": "Square 1:1 (best for wide photos)" },
+        { "value": "portrait", "label": "Portrait 3:4 (Figma 203x270)" }
+      ],
+      "default": "square"
+    },
+    {
+      "type": "range",
+      "id": "max_items",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "label": "Maximum metaobject items",
+      "default": 6
+    }
+  ],
+  "blocks": [
+    {
+      "type": "subcategory_card",
+      "name": "Manual card override",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Custom link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Subcategory cards"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,502 @@
+{% doc %}
+  Renders EI-5 Figma-styled collection filters, active filter chips, custom sort dropdown,
+  and mobile Browse/Refine drawer compatible with Dawn's FacetFiltersForm AJAX engine.
+
+  @param {object} results - The collection object.
+  @param {boolean} enable_filtering - Enable facet filters.
+  @param {boolean} enable_sorting - Enable sorting controls.
+{% enddoc %}
+
+{%- liquid
+  assign sort_by = results.sort_by | default: results.default_sort_by
+  assign results_url = results.url | default: routes.all_products_collection_url
+  assign total_active_values = 0
+  for filter in results.filters
+    assign total_active_values = total_active_values | plus: filter.active_values.size
+    if filter.type == 'price_range'
+      if filter.min_value.value != null or filter.max_value.value != null
+        assign total_active_values = total_active_values | plus: 1
+      endif
+    endif
+  endfor
+
+  assign current_sort_name = 'Featured'
+  for option in results.sort_options
+    if option.value == sort_by
+      assign current_sort_name = option.name
+      break
+    endif
+  endfor
+-%}
+
+<div
+  class="facets-container figma-facets-container"
+  data-collection-id="{{ results.id }}"
+  data-collection-handle="{{ results.handle }}"
+  data-template="{{ template.name }}"
+>
+  <facet-filters-form class="facets figma-facets-desktop-wrap">
+    <form id="FacetFiltersForm" class="figma-facets-form">
+      {%- if results.terms -%}
+        <input type="hidden" name="q" value="{{ results.terms | escape }}">
+        <input name="options[prefix]" type="hidden" value="last">
+      {%- endif -%}
+      {%- if results.current_vendor or results.current_type -%}
+        <input type="hidden" name="q" value="{{ results.current_vendor }}{{ results.current_type }}">
+      {%- endif -%}
+
+      <div class="figma-facets-top-row">
+        {%- if enable_filtering -%}
+          <div id="FacetsWrapperDesktop" class="figma-facets-pills">
+            <script src="{{ 'show-more.js' | asset_url }}" defer="defer"></script>
+            {%- for filter in results.filters -%}
+              {%- case filter.type -%}
+                {%- when 'boolean', 'list' -%}
+                  {%- assign opt_down = filter.label | downcase -%}
+                  {%- assign is_color_filter = false -%}
+                  {%- if opt_down contains 'color' or opt_down contains 'colour' or opt_down contains 'колір' -%}
+                    {%- assign is_color_filter = true -%}
+                  {%- endif -%}
+                  <details
+                    id="Details-{{ filter.param_name | escape }}-{{ section.id }}"
+                    class="figma-facet-pill disclosure-has-popup js-filter"
+                    data-index="{{ forloop.index }}"
+                  >
+                    <summary
+                      class="figma-facet-pill__summary facets__summary"
+                      aria-label="{{ filter.label | escape }} ({{ filter.active_values.size }})"
+                    >
+                      <span class="facets__summary-label">
+                        {{- filter.label | escape -}}
+                        {%- if filter.active_values.size > 0 -%}
+                          <span class="figma-facet-pill__count"> ({{ filter.active_values.size }})</span>
+                        {%- endif -%}
+                      </span>
+                      <span class="figma-facet-pill__chevron" aria-hidden="true">
+                        {{- 'icon-figma-arrow.svg' | inline_asset_content -}}
+                      </span>
+                    </summary>
+
+                    <div id="Facet-{{ forloop.index }}-{{ section.id }}" class="figma-facet-pill__dropdown parent-display">
+                      <ul class="figma-facet-pill__list list-unstyled" role="list">
+                        {%- for value in filter.values -%}
+                          {%- liquid
+                            assign input_id = 'Filter-' | append: filter.param_name | escape | append: '-' | append: forloop.index
+                            assign is_disabled = false
+                            if value.count == 0 and value.active == false
+                              assign is_disabled = true
+                            endif
+                          -%}
+                          <li class="figma-facet-pill__item">
+                            <label
+                              for="{{ input_id }}"
+                              class="figma-facet-checkbox{% if is_disabled %} is-disabled{% endif %}{% if value.active %} is-active{% endif %}"
+                            >
+                              <input
+                                type="checkbox"
+                                name="{{ value.param_name }}"
+                                value="{{ value.value }}"
+                                id="{{ input_id }}"
+                                class="figma-facet-checkbox__input"
+                                {% if value.active %}
+                                  checked
+                                {% endif %}
+                                {% if is_disabled %}
+                                  disabled
+                                {% endif %}
+                              >
+                              <span class="figma-facet-checkbox__box" aria-hidden="true"></span>
+                              {%- if is_color_filter -%}
+                                <span
+                                  class="figma-facet-checkbox__swatch"
+                                  style="background-color: {{ value.label | downcase | replace: ' ', '' | escape }};"
+                                  aria-hidden="true"
+                                ></span>
+                              {%- endif -%}
+                              <span class="figma-facet-checkbox__label">{{ value.label | escape }}</span>
+                              <span class="figma-facet-checkbox__count">{{ value.count }}</span>
+                            </label>
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                    </div>
+                  </details>
+
+                {%- when 'price_range' -%}
+                  <details
+                    id="Details-{{ filter.param_name | escape }}-{{ section.id }}"
+                    class="figma-facet-pill disclosure-has-popup js-filter"
+                    data-index="{{ forloop.index }}"
+                  >
+                    <summary class="figma-facet-pill__summary facets__summary">
+                      <span class="facets__summary-label">{{ filter.label | escape }}</span>
+                      <span class="figma-facet-pill__chevron" aria-hidden="true">
+                        {{- 'icon-figma-arrow.svg' | inline_asset_content -}}
+                      </span>
+                    </summary>
+
+                    <div id="Facet-{{ forloop.index }}-{{ section.id }}" class="figma-facet-pill__dropdown figma-facet-pill__dropdown--price">
+                      <div class="figma-facet-pill__drop-head">
+                        {%- assign max_price_amount = filter.range_max | money | strip_html | escape -%}
+                        <span class="facets__selected">
+                          {{- 'products.facets.max_price' | t: price: max_price_amount -}}
+                        </span>
+                        <facet-remove>
+                          <a href="{{ filter.url_to_remove }}" class="figma-facet-pill__reset">
+                            {{- 'products.facets.reset' | t -}}
+                          </a>
+                        </facet-remove>
+                      </div>
+                      <price-range class="facets__price figma-price-range">
+                        {% render 'price-facet', filter: filter, id_prefix: 'Filter-', filter_type: 'horizontal' %}
+                      </price-range>
+                    </div>
+                  </details>
+              {%- endcase -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- if enable_sorting -%}
+          <div class="facet-filters sorting figma-sort-wrap">
+            <select
+              name="sort_by"
+              class="visually-hidden"
+              id="SortBy"
+              data-figma-sort-select
+              aria-label="{{ 'products.facets.sort_by_label' | t }}"
+            >
+              {%- for option in results.sort_options -%}
+                <option
+                  value="{{ option.value | escape }}"
+                  {% if option.value == sort_by %}
+                    selected="selected"
+                  {% endif %}
+                >
+                  {{- option.name | escape -}}
+                </option>
+              {%- endfor -%}
+            </select>
+
+            <details class="figma-sort-dropdown" data-figma-sort-details>
+              <summary class="figma-sort-dropdown__trigger" aria-label="{{ 'products.facets.sort_by_label' | t }}">
+                <span class="figma-sort-dropdown__value">
+                  Sort by: {{ current_sort_name | escape }}
+                </span>
+                <span class="figma-sort-dropdown__chevron" aria-hidden="true">
+                  {{- 'icon-figma-arrow.svg' | inline_asset_content -}}
+                </span>
+              </summary>
+              <ul class="figma-sort-dropdown__menu list-unstyled" role="listbox">
+                {%- for option in results.sort_options -%}
+                  <li>
+                    <button
+                      type="button"
+                      class="figma-sort-dropdown__option{% if option.value == sort_by %} is-selected{% endif %}"
+                      data-sort-value="{{ option.value | escape }}"
+                      role="option"
+                      aria-selected="{% if option.value == sort_by %}true{% else %}false{% endif %}"
+                    >
+                      {{- option.name | escape -}}
+                    </button>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </details>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="active-facets active-facets-desktop figma-active-facets">
+        {%- if total_active_values > 0 -%}
+          {%- for filter in results.filters -%}
+            {%- for value in filter.active_values -%}
+              <facet-remove>
+                <a href="{{ value.url_to_remove }}" class="figma-active-chip">
+                  <span>{{ filter.label | escape }}: {{ value.label | escape }}</span>
+                  <span class="figma-active-chip__x" aria-hidden="true">×</span>
+                </a>
+              </facet-remove>
+            {%- endfor -%}
+            {%- if filter.type == 'price_range' -%}
+              {%- assign min_val = filter.min_value.value -%}
+              {%- assign max_val = filter.max_value.value -%}
+              {%- if min_val != null or max_val != null -%}
+                <facet-remove>
+                  <a href="{{ filter.url_to_remove }}" class="figma-active-chip">
+                    <span>{{ min_val | default: 0 | money_without_trailing_zeros }} - {{ max_val | default: filter.range_max | money_without_trailing_zeros }}</span>
+                    <span class="figma-active-chip__x" aria-hidden="true">×</span>
+                  </a>
+                </facet-remove>
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+          <facet-remove class="figma-clear-all-wrap">
+            <a href="{{ results_url }}" class="figma-clear-all">CLEAR ALL</a>
+          </facet-remove>
+        {%- endif -%}
+      </div>
+
+      <div class="figma-facets-meta-row">
+        <div class="product-count figma-product-count" role="status">
+          <span id="ProductCountDesktop">
+            {%- if results.products_count == results.all_products_count -%}
+              {{ results.products_count }} Products
+            {%- else -%}
+              {{ results.products_count }} of {{ results.all_products_count }} Products
+            {%- endif -%}
+          </span>
+          {%- render 'loading-spinner' -%}
+        </div>
+      </div>
+    </form>
+  </facet-filters-form>
+
+  <div class="figma-mobile-bar">
+    <details class="figma-mobile-browse" data-mobile-browse>
+      <summary class="figma-mobile-btn">BROWSE</summary>
+      <div class="figma-mobile-browse__panel">
+        <p class="figma-mobile-browse__title">COLLECTIONS</p>
+        <ul class="figma-mobile-browse__list list-unstyled" role="list">
+          {%- for col in collections -%}
+            {%- unless col.handle == 'frontpage' -%}
+              <li>
+                <a
+                  href="{{ col.url }}"
+                  class="figma-mobile-browse__link{% if col.handle == results.handle %} is-active{% endif %}"
+                >
+                  {{- col.title | escape -}}
+                </a>
+              </li>
+            {%- endunless -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+    </details>
+
+    <menu-drawer class="mobile-facets__wrapper figma-mobile-facets-wrapper" data-breakpoint="mobile">
+      <details class="mobile-facets__disclosure disclosure-has-popup">
+        <summary class="mobile-facets__open-wrapper focus-offset">
+          <span class="mobile-facets__open figma-mobile-btn">
+            <span class="mobile-facets__open-label">REFINE</span>
+          </span>
+          <span tabindex="0" class="mobile-facets__close figma-mobile-drawer-close" aria-label="{{ 'accessibility.close' | t }}">
+            <span class="figma-mobile-close-icon" aria-hidden="true">×</span>
+          </span>
+        </summary>
+
+        <facet-filters-form>
+          <form id="FacetFiltersFormMobile" class="mobile-facets figma-mobile-facets-form">
+            <div class="mobile-facets__inner figma-mobile-drawer">
+              <div class="figma-mobile-drawer__head">
+                <h2 class="figma-mobile-drawer__heading">FILTER &amp; SORT</h2>
+                <p class="mobile-facets__count figma-mobile-drawer__count">
+                  {{ results.products_count }} Products
+                </p>
+              </div>
+
+              <div id="FacetsWrapperMobile" class="mobile-facets__main figma-mobile-drawer__body">
+                {%- if enable_filtering -%}
+                  {%- for filter in results.filters -%}
+                    {%- case filter.type -%}
+                      {%- when 'boolean', 'list' -%}
+                        <details
+                          id="Details-Mobile-{{ filter.param_name | escape }}-{{ section.id }}"
+                          class="mobile-facets__details figma-mobile-filter js-filter"
+                          data-index="mobile-{{ forloop.index }}"
+                        >
+                          <summary class="mobile-facets__summary figma-mobile-filter__summary">
+                            <span>
+                              {{- filter.label | escape -}}
+                              {%- if filter.active_values.size > 0 -%}
+                                <span class="figma-facet-pill__count"> ({{ filter.active_values.size }})</span>
+                              {%- endif -%}
+                            </span>
+                            <span class="figma-mobile-filter__arrow" aria-hidden="true">
+                              {{- 'icon-figma-arrow.svg' | inline_asset_content -}}
+                            </span>
+                          </summary>
+
+                          <div id="FacetMobile-{{ forloop.index }}-{{ section.id }}" class="figma-mobile-filter__panel">
+                            <ul class="figma-mobile-filter__list list-unstyled" role="list">
+                              {%- for value in filter.values -%}
+                                {%- liquid
+                                  assign input_id = 'Filter-' | append: filter.param_name | escape | append: '-mobile-' | append: forloop.index
+                                  assign is_disabled = false
+                                  if value.count == 0 and value.active == false
+                                    assign is_disabled = true
+                                  endif
+                                -%}
+                                <li class="figma-mobile-filter__item" data-filter-option-text="{{ value.label | downcase | escape }}">
+                                  <label
+                                    for="{{ input_id }}"
+                                    class="figma-facet-checkbox{% if is_disabled %} is-disabled{% endif %}{% if value.active %} is-active{% endif %}"
+                                  >
+                                    <input
+                                      class="figma-facet-checkbox__input mobile-facets__checkbox"
+                                      type="checkbox"
+                                      name="{{ value.param_name }}"
+                                      value="{{ value.value }}"
+                                      id="{{ input_id }}"
+                                      {% if value.active %}
+                                        checked
+                                      {% endif %}
+                                      {% if is_disabled %}
+                                        disabled
+                                      {% endif %}
+                                    >
+                                    <span class="figma-facet-checkbox__box" aria-hidden="true"></span>
+                                    <span class="figma-facet-checkbox__label">{{ value.label | escape }}</span>
+                                    <span class="figma-facet-checkbox__count">({{ value.count }})</span>
+                                  </label>
+                                </li>
+                              {%- endfor -%}
+                            </ul>
+                          </div>
+                        </details>
+
+                      {%- when 'price_range' -%}
+                        <details
+                          id="Details-Mobile-{{ filter.param_name | escape }}-{{ section.id }}"
+                          class="mobile-facets__details figma-mobile-filter js-filter"
+                          data-index="mobile-{{ forloop.index }}"
+                        >
+                          <summary class="mobile-facets__summary figma-mobile-filter__summary">
+                            <span>{{ filter.label | escape }}</span>
+                            <span class="figma-mobile-filter__arrow" aria-hidden="true">
+                              {{- 'icon-figma-arrow.svg' | inline_asset_content -}}
+                            </span>
+                          </summary>
+                          <div id="FacetMobile-{{ forloop.index }}-{{ section.id }}" class="figma-mobile-filter__panel">
+                            <price-range class="facets__price figma-price-range">
+                              {% render 'price-facet', filter: filter, id_prefix: 'Mobile-Filter-', filter_type: 'drawer' %}
+                            </price-range>
+                          </div>
+                        </details>
+                    {%- endcase -%}
+                  {%- endfor -%}
+                {%- endif -%}
+
+                {%- if enable_sorting -%}
+                  <details
+                    id="Details-Mobile-SortBy-{{ section.id }}"
+                    class="mobile-facets__details figma-mobile-filter js-filter"
+                    data-index="mobile-sort"
+                  >
+                    <summary class="mobile-facets__summary figma-mobile-filter__summary">
+                      <span>Sort by: {{ current_sort_name | escape }}</span>
+                      <span class="figma-mobile-filter__arrow" aria-hidden="true">
+                        {{- 'icon-figma-arrow.svg' | inline_asset_content -}}
+                      </span>
+                    </summary>
+                    <div class="figma-mobile-filter__panel">
+                      <ul class="figma-mobile-filter__list list-unstyled" role="list">
+                        {%- for option in results.sort_options -%}
+                          <li class="figma-mobile-filter__item" data-filter-option-text="{{ option.name | downcase | escape }}">
+                            <label class="figma-facet-checkbox{% if option.value == sort_by %} is-active{% endif %}">
+                              <input
+                                type="radio"
+                                name="sort_by"
+                                value="{{ option.value | escape }}"
+                                class="figma-facet-checkbox__input"
+                                {% if option.value == sort_by %}
+                                  checked
+                                {% endif %}
+                              >
+                              <span class="figma-facet-checkbox__box figma-facet-checkbox__box--radio" aria-hidden="true"></span>
+                              <span class="figma-facet-checkbox__label">{{ option.name | escape }}</span>
+                            </label>
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                    </div>
+                  </details>
+                {%- endif -%}
+              </div>
+
+              <div class="figma-mobile-drawer__search">
+                <span class="figma-mobile-drawer__search-icon" aria-hidden="true">
+                  {{- 'icon-figma-search.svg' | inline_asset_content -}}
+                </span>
+                <input
+                  type="search"
+                  class="figma-mobile-drawer__search-input"
+                  placeholder="Search filter options..."
+                  aria-label="Search filter options"
+                  data-mobile-filter-search
+                >
+              </div>
+
+              <div class="figma-mobile-drawer__footer">
+                <facet-remove class="figma-mobile-drawer__clear-wrap">
+                  <a href="{{ results_url }}" class="figma-mobile-drawer__btn figma-mobile-drawer__btn--clear">
+                    CLEAR ALL
+                  </a>
+                </facet-remove>
+                <button
+                  type="button"
+                  class="figma-mobile-drawer__btn figma-mobile-drawer__btn--apply"
+                >
+                  APPLY
+                </button>
+              </div>
+
+              {%- if results.current_vendor or results.current_type -%}
+                <input type="hidden" name="q" value="{{ results.current_vendor }}{{ results.current_type }}">
+              {%- endif -%}
+              {%- if results.terms -%}
+                <input type="hidden" name="q" value="{{ results.terms | escape }}">
+                <input name="options[prefix]" type="hidden" value="last">
+              {%- endif -%}
+            </div>
+          </form>
+        </facet-filters-form>
+      </details>
+    </menu-drawer>
+  </div>
+
+  <div class="active-facets active-facets-mobile figma-active-facets figma-active-facets--mobile">
+    {%- if total_active_values > 0 -%}
+      {%- for filter in results.filters -%}
+        {%- for value in filter.active_values -%}
+          <facet-remove>
+            <a href="{{ value.url_to_remove }}" class="figma-active-chip">
+              <span>{{ filter.label | escape }}: {{ value.label | escape }}</span>
+              <span class="figma-active-chip__x" aria-hidden="true">×</span>
+            </a>
+          </facet-remove>
+        {%- endfor -%}
+        {%- if filter.type == 'price_range' -%}
+          {%- assign min_val = filter.min_value.value -%}
+          {%- assign max_val = filter.max_value.value -%}
+          {%- if min_val != null or max_val != null -%}
+            <facet-remove>
+              <a href="{{ filter.url_to_remove }}" class="figma-active-chip">
+                <span>{{ min_val | default: 0 | money_without_trailing_zeros }} - {{ max_val | default: filter.range_max | money_without_trailing_zeros }}</span>
+                <span class="figma-active-chip__x" aria-hidden="true">×</span>
+              </a>
+            </facet-remove>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+      <facet-remove class="figma-clear-all-wrap">
+        <a href="{{ results_url }}" class="figma-clear-all">CLEAR ALL</a>
+      </facet-remove>
+    {%- endif -%}
+  </div>
+
+  <div class="figma-product-count figma-product-count--mobile" role="status">
+    <span
+      id="ProductCount"
+      data-product-count="{{ results.products_count }}"
+      data-total-count="{{ results.all_products_count }}"
+    >
+      {%- if results.products_count == results.all_products_count -%}
+        {{ results.products_count }} Products
+      {%- else -%}
+        {{ results.products_count }} of {{ results.all_products_count }} Products
+      {%- endif -%}
+    </span>
+    {%- render 'loading-spinner' -%}
+  </div>
+</div>

@@ -1,0 +1,124 @@
+{%- style -%}
+  #CollectionLowerBanner-{{ section.id }} {
+    --lower-card-bg: {{ section.settings.card_color }};
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign banner_img = section.settings.image
+  if banner_img == blank
+    assign fallback_col = collections[section.settings.fallback_collection]
+    if fallback_col != blank
+      assign banner_img = fallback_col.image | default: fallback_col.products.first.featured_media
+    elsif collection.products.last != blank
+      assign banner_img = collection.products.last.featured_media
+    endif
+  endif
+  assign btn_url = section.settings.button_link | default: fallback_col.url | default: routes.all_products_collection_url
+-%}
+
+<section id="CollectionLowerBanner-{{ section.id }}" class="figma-col-lower">
+  <div class="figma-col-lower__media">
+    {%- if banner_img != blank -%}
+      {{
+        banner_img
+        | image_url: width: 1920
+        | image_tag:
+          class: 'figma-col-lower__img',
+          loading: 'lazy',
+          widths: '750, 1100, 1440, 1920',
+          sizes: '100vw',
+          alt: banner_img.alt | default: section.settings.heading | escape
+      }}
+    {%- else -%}
+      {{ 'lifestyle-2' | placeholder_svg_tag: 'figma-col-lower__img placeholder-svg' }}
+    {%- endif -%}
+  </div>
+
+  {%- if section.settings.show_wave -%}
+    <svg class="figma-col-lower__wave" viewBox="0 0 1440 533" fill="none" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        d="M365 -20C325 115 268 185 312 206C365 232 515 110 735 225C925 324 1090 508 1480 355"
+        stroke="#FFFFFF"
+        stroke-width="11"
+        stroke-linecap="round"
+      />
+    </svg>
+  {%- endif -%}
+
+  <div class="figma-col-lower__card">
+    <div class="figma-col-lower__card-inner">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="figma-col-lower__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="figma-col-lower__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.button_label != blank -%}
+        <a href="{{ btn_url }}" class="figma-col-lower__btn">
+          {{- section.settings.button_label | escape -}}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection lower banner",
+  "tag": "section",
+  "class": "section-collection-lower-banner",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background image"
+    },
+    {
+      "type": "collection",
+      "id": "fallback_collection",
+      "label": "Fallback collection (for image & link)"
+    },
+    {
+      "type": "color",
+      "id": "card_color",
+      "label": "Overlay card color",
+      "default": "#1f727c"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wave",
+      "label": "Show decorative curve",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "NEW COLLECTION"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "THE AUTUMN EDIT"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "SHOP NOW"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection lower banner"
+    }
+  ]
+}
+{% endschema %}

@@ -16,6 +16,10 @@
   assign initial_variant = card_product.selected_or_first_available_variant
   assign initial_media = initial_variant.featured_media | default: card_product.featured_media
   assign is_new_badge = card_product.metafields.custom.is_new.value
+  assign is_yellow_badge = false
+  if card_product.metafields.custom.badge_color.value == 'yellow' or card_product.tags contains 'yellow-badge'
+    assign is_yellow_badge = true
+  endif
 
   assign color_option = null
   for option in card_product.options_with_values
@@ -47,7 +51,7 @@
     </a>
 
     {%- if is_new_badge -%}
-      <span class="figma-card__badge">NEW</span>
+      <span class="figma-card__badge{% if is_yellow_badge %} figma-card__badge--yellow{% endif %}">NEW</span>
     {%- endif -%}
 
     <a

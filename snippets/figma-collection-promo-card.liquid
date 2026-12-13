@@ -1,0 +1,32 @@
+{% doc %}
+  Renders the inline promotional banner card inserted in the middle of the collection product grid.
+
+  @param {object} section - Collection grid section object.
+{% enddoc %}
+
+<a
+  href="{{ section.settings.promo_link | default: '/collections/sale' }}"
+  class="figma-col-promo"
+  aria-label="{{ section.settings.promo_heading | default: 'Sale promotion' | escape }}"
+>
+  {%- if section.settings.promo_show_lines -%}
+    <div class="figma-col-promo__lines" aria-hidden="true">
+      <img src="{{ 'promo-line-2.svg' | asset_url }}" alt="" class="figma-col-promo__line figma-col-promo__line--a" loading="lazy">
+      <img src="{{ 'promo-line-6.svg' | asset_url }}" alt="" class="figma-col-promo__line figma-col-promo__line--b" loading="lazy">
+    </div>
+  {%- endif -%}
+
+  <div class="figma-col-promo__content">
+    {%- if section.settings.promo_eyebrow != blank -%}
+      <p class="figma-col-promo__eyebrow">{{ section.settings.promo_eyebrow | escape }}</p>
+    {%- endif -%}
+    {%- if section.settings.promo_heading != blank -%}
+      <p class="figma-col-promo__heading">{{ section.settings.promo_heading | escape }}</p>
+    {%- endif -%}
+    {%- if section.settings.promo_button_label != blank -%}
+      <span class="figma-col-promo__btn">
+        {{- section.settings.promo_button_label | escape -}}
+      </span>
+    {%- endif -%}
+  </div>
+</a>

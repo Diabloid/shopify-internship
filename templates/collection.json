@@ -1,45 +1,60 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "banner": {
       "type": "main-collection-banner",
       "settings": {
-        "show_collection_description": true,
-        "show_collection_image": false,
-        "color_scheme": "scheme-1"
+        "desktop_height": 400,
+        "mobile_height": 256,
+        "show_overlay_title": false
+      }
+    },
+    "bras_section": {
+      "type": "collection-bras-section",
+      "settings": {
+        "fallback_description": "Curated everyday silhouettes crafted for effortless fit, comfort, and timeless layering.",
+        "card_ratio": "square",
+        "max_items": 6
       }
     },
     "product-grid": {
       "type": "main-collection-product-grid",
       "settings": {
         "products_per_page": 16,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": false,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
+        "image_ratio": "square",
+        "image_fit": "cover",
+        "show_vendor": true,
+        "show_swatches": true,
         "enable_filtering": true,
-        "filter_type": "horizontal",
         "enable_sorting": true,
-        "columns_mobile": "2",
+        "promo_enable": true,
+        "promo_position": 6,
+        "promo_bg_color": "#ff8674",
+        "promo_show_lines": true,
+        "promo_eyebrow": "Limited time only",
+        "promo_heading": "SALE UP TO 40% OFF",
+        "promo_button_label": "",
+        "promo_link": "shopify://collections/sale",
         "padding_top": 36,
-        "padding_bottom": 36
+        "padding_bottom": 72
+      }
+    },
+    "lower_banner": {
+      "type": "collection-lower-banner",
+      "settings": {
+        "fallback_collection": "new-arrived",
+        "card_color": "#1f727c",
+        "show_wave": true,
+        "eyebrow": "NEW COLLECTION",
+        "heading": "THE AUTUMN EDIT",
+        "button_label": "SHOP NOW",
+        "button_link": "shopify://collections/new-arrived"
       }
     }
   },
   "order": [
     "banner",
-    "product-grid"
+    "bras_section",
+    "product-grid",
+    "lower_banner"
   ]
 }
