@@ -166,17 +166,8 @@
   -%}
   <header class="header header--{{ section.settings.logo_position }} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if section.settings.menu_type_desktop == 'drawer' %} drawer-menu{% endif %}{% if section.settings.menu != blank %} header--has-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if country_selector or language_selector %} header--has-localizations{% endif %}">
     {%- liquid
-      assign render_search_left = false
-      if section.settings.logo_position == 'top-center' or section.settings.menu == blank or shop.customer_accounts_enabled
-        assign render_search_left = true
-      endif
-
       if section.settings.menu != blank
-        render 'header-drawer', show_country_selector: country_selector, show_language_selector: language_selector, show_social_links: social_links
-      endif
-
-      if render_search_left
-        render 'header-search', input_id: 'Search-In-Modal-1'
+        render 'header-drawer', show_country_selector: country_selector, show_language_selector: language_selector
       endif
     -%}
 
@@ -205,7 +196,9 @@
             }}
           </div>
         {%- else -%}
-          <span class="h2">{{ shop.name }}</span>
+          <span class="header__brand-svg" aria-label="{{ shop.name | escape }}">
+            {{- 'brand-logo-white.svg' | inline_asset_content -}}
+          </span>
         {%- endif -%}
       </a>
       {%- if request.page_type == 'index' -%}
@@ -248,7 +241,9 @@
             }}
           </div>
         {%- else -%}
-          <span class="h2">{{ shop.name }}</span>
+          <span class="header__brand-svg" aria-label="{{ shop.name | escape }}">
+            {{- 'brand-logo-white.svg' | inline_asset_content -}}
+          </span>
         {%- endif -%}
       </a>
       {%- if request.page_type == 'index' -%}
@@ -257,39 +252,64 @@
     {%- endif -%}
 
     <div class="header__icons{% if section.settings.enable_country_selector or section.settings.enable_language_selector %} header__icons--localization header-localization{% endif %}">
-      <div class="desktop-localization-wrapper">
-        {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
-          <localization-form class="small-hide medium-hide" data-prevent-hide>
-            {%- form 'localization', id: 'HeaderCountryForm', class: 'localization-form' -%}
-              <div>
-                <h2 class="visually-hidden" id="HeaderCountryLabel">{{ 'localization.country_label' | t }}</h2>
-                {%- render 'country-localization', localPosition: 'HeaderCountry' -%}
-              </div>
-            {%- endform -%}
-          </localization-form>
-        {% endif %}
-
-        {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
-          <localization-form class="small-hide medium-hide" data-prevent-hide>
-            {%- form 'localization', id: 'HeaderLanguageForm', class: 'localization-form' -%}
-              <div>
-                <h2 class="visually-hidden" id="HeaderLanguageLabel">{{ 'localization.language_label' | t }}</h2>
-                {%- render 'language-localization', localPosition: 'HeaderLanguage' -%}
-              </div>
-            {%- endform -%}
-          </localization-form>
-        {%- endif -%}
-      </div>
       {% render 'header-search', input_id: 'Search-In-Modal' %}
 
+      {%- if country_selector or language_selector -%}
+        <details class="header-globe-disclosure">
+          <summary
+            class="header__icon header__icon--globe link focus-inset"
+            aria-label="{{ 'localization.country_label' | t }}"
+          >
+            <span class="svg-wrapper">
+              {{- 'icon-figma-globe.svg' | inline_asset_content -}}
+            </span>
+          </summary>
+          <div class="header-globe-popover color-{{ section.settings.menu_color_scheme }} gradient" tabindex="-1">
+            {%- if country_selector -%}
+              <localization-form data-prevent-hide>
+                {%- form 'localization', id: 'HeaderCountryForm', class: 'localization-form' -%}
+                  <div>
+                    <h2 class="header-globe-popover__label" id="HeaderCountryLabel">{{ 'localization.country_label' | t }}</h2>
+                    {%- render 'country-localization', localPosition: 'HeaderCountry' -%}
+                  </div>
+                {%- endform -%}
+              </localization-form>
+            {%- endif -%}
+
+            {%- if language_selector -%}
+              <localization-form data-prevent-hide>
+                {%- form 'localization', id: 'HeaderLanguageForm', class: 'localization-form' -%}
+                  <div>
+                    <h2 class="header-globe-popover__label" id="HeaderLanguageLabel">{{ 'localization.language_label' | t }}</h2>
+                    {%- render 'language-localization', localPosition: 'HeaderLanguage' -%}
+                  </div>
+                {%- endform -%}
+              </localization-form>
+            {%- endif -%}
+          </div>
+        </details>
+      {%- endif -%}
+
       {%- if shop.customer_accounts_enabled -%}
-        <shopify-account
-          menu="{{ settings.customer_account_menu | default: 'customer-account-main-menu' }}"
-          class="header__icon header__icon--account link focus-inset"
+        <a
+          href="{{ routes.account_url }}"
+          class="header__icon header__icon--account link focus-inset small-hide medium-hide"
+          aria-label="{{ 'customer.log_in' | t }}"
         >
-          <span slot="signed-out-avatar" class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
-          <span slot="signed-out-avatar" class="visually-hidden">{{ 'customer.log_in' | t }}</span>
-        </shopify-account>
+          <span class="svg-wrapper">{{ 'icon-figma-user.svg' | inline_asset_content }}</span>
+          <span class="visually-hidden">{{ 'customer.log_in' | t }}</span>
+        </a>
+      {%- endif -%}
+
+      {%- if section.settings.show_wishlist_icon -%}
+        <a
+          href="{{ section.settings.wishlist_url | default: '/pages/wishlist' }}"
+          class="header__icon header__icon--wishlist link focus-inset small-hide medium-hide"
+          aria-label="Wishlist"
+        >
+          <span class="svg-wrapper">{{ 'icon-figma-wishlist.svg' | inline_asset_content }}</span>
+          <span class="visually-hidden">Wishlist</span>
+        </a>
       {%- endif -%}
 
       {%- for block in section.blocks -%}
@@ -300,11 +320,7 @@
       {%- endfor -%}
 
       <a href="{{ routes.cart_url }}" class="header__icon header__icon--cart link focus-inset" id="cart-icon-bubble">
-        {% if cart == empty %}
-          <span class="svg-wrapper">{{ 'icon-cart-empty.svg' | inline_asset_content }}</span>
-        {% else %}
-          <span class="svg-wrapper">{{ 'icon-cart.svg' | inline_asset_content }}</span>
-        {% endif %}
+        <span class="svg-wrapper">{{ 'icon-figma-cart.svg' | inline_asset_content }}</span>
         <span class="visually-hidden">{{ 'templates.cart.cart' | t }}</span>
         {%- if cart != empty -%}
           <div class="cart-count-bubble">
@@ -456,6 +472,106 @@
   );
 
   customElements.define('sticky-header', StickyHeader);
+
+  class HeaderMegaDrawer extends HTMLElement {
+    constructor() {
+      super();
+      this.details = this.querySelector('details');
+      this.summary = this.querySelector('summary');
+      this.onDocumentClick = this.onDocumentClick.bind(this);
+      this.onKeyDown = this.onKeyDown.bind(this);
+    }
+
+    connectedCallback() {
+      if (!this.details || !this.summary) return;
+      this.details.addEventListener('toggle', () => {
+        const isOpen = this.details.hasAttribute('open');
+        this.summary.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen) {
+          document.addEventListener('click', this.onDocumentClick);
+          document.addEventListener('keydown', this.onKeyDown);
+        } else {
+          document.removeEventListener('click', this.onDocumentClick);
+          document.removeEventListener('keydown', this.onKeyDown);
+        }
+      });
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener('click', this.onDocumentClick);
+      document.removeEventListener('keydown', this.onKeyDown);
+    }
+
+    onDocumentClick(event) {
+      if (!this.contains(event.target)) {
+        this.close();
+      }
+    }
+
+    onKeyDown(event) {
+      if (event.key === 'Escape') {
+        this.close();
+        this.summary?.focus();
+      }
+    }
+
+    close() {
+      this.details?.removeAttribute('open');
+    }
+  }
+
+  customElements.define('header-mega-drawer', HeaderMegaDrawer);
+
+  document.addEventListener('click', (event) => {
+    document.querySelectorAll('.header-globe-disclosure[open]').forEach((disclosure) => {
+      if (!disclosure.contains(event.target)) {
+        disclosure.removeAttribute('open');
+      }
+    });
+  });
+
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Escape') return;
+      document.querySelectorAll('.header-globe-disclosure[open]').forEach((disclosure) => {
+        disclosure.removeAttribute('open');
+        disclosure.querySelector('summary')?.focus();
+      });
+    },
+    true
+  );
+
+  const drawerNavContainer = document.querySelector('#menu-drawer .menu-drawer__navigation-container');
+  const drawerSearchInput = drawerNavContainer?.querySelector('.menu-drawer__search-input');
+  const drawerSearchClose = drawerNavContainer?.querySelector('.menu-drawer__search-close');
+  const drawerPredictiveSearch = drawerNavContainer?.querySelector('predictive-search');
+  const drawerDetails = document.getElementById('Details-menu-drawer-container');
+
+  if (drawerNavContainer && drawerSearchInput) {
+    drawerSearchInput.addEventListener('focus', () => {
+      drawerNavContainer.classList.add('is-searching');
+    });
+
+    drawerSearchInput.addEventListener('input', () => {
+      drawerNavContainer.classList.add('is-searching');
+    });
+
+    drawerSearchClose?.addEventListener('click', () => {
+      drawerSearchInput.value = '';
+      if (drawerPredictiveSearch && typeof drawerPredictiveSearch.close === 'function') {
+        drawerPredictiveSearch.close(true);
+      }
+      drawerNavContainer.classList.remove('is-searching');
+      drawerSearchInput.blur();
+    });
+
+    drawerDetails?.addEventListener('toggle', () => {
+      if (!drawerDetails.hasAttribute('open')) {
+        drawerNavContainer.classList.remove('is-searching');
+      }
+    });
+  }
 {% endjavascript %}
 
 <script type="application/ld+json">
@@ -634,6 +750,17 @@
       "default": true,
       "label": "t:sections.header.settings.enable_language_selector.label",
       "info": "t:sections.header.settings.enable_language_selector.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist_icon",
+      "default": true,
+      "label": "Show wishlist icon"
+    },
+    {
+      "type": "url",
+      "id": "wishlist_url",
+      "label": "Wishlist URL"
     },
     {
       "type": "paragraph",

@@ -1,0 +1,49 @@
+{% doc %}
+  Renders the Popular Products grid used inside Search states.
+
+  @example
+  {% render 'search-popular-products' %}
+{% enddoc %}
+
+{%- assign popular_collection = collections['best-sellers'] -%}
+{%- if popular_collection == blank or popular_collection.products_count == 0 -%}
+  {%- assign popular_collection = collections.all -%}
+{%- endif -%}
+
+{%- if popular_collection.products_count > 0 -%}
+  <div class="search-modal__popular">
+    <h2 class="search-modal__section-title">POPULAR PRODUCTS</h2>
+    <ul class="search-modal__products-grid list-unstyled" role="list">
+      {%- for product in popular_collection.products limit: 4 -%}
+        <li class="search-product-card">
+          <a href="{{ product.url }}" class="search-product-card__link">
+            <div class="search-product-card__media">
+              {%- if product.featured_media != blank -%}
+                {{
+                  product.featured_media
+                  | image_url: width: 600
+                  | image_tag:
+                    class: 'search-product-card__img',
+                    loading: 'lazy',
+                    alt: product.featured_media.alt | default: product.title | escape
+                }}
+              {%- else -%}
+                {{ 'product-1' | placeholder_svg_tag: 'search-product-card__img placeholder-svg' }}
+              {%- endif -%}
+              {%- if product.metafields.custom.is_new.value -%}
+                <span class="search-product-card__badge">NEW</span>
+              {%- endif -%}
+            </div>
+            <div class="search-product-card__info">
+              {%- if product.vendor != blank -%}
+                <p class="search-product-card__vendor">{{ product.vendor | escape }}</p>
+              {%- endif -%}
+              <p class="search-product-card__title">{{ product.title | escape }}</p>
+              <p class="search-product-card__price">{{ product.price | money_without_trailing_zeros }}</p>
+            </div>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+{%- endif -%}

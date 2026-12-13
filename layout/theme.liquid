@@ -72,6 +72,70 @@
     %}
 
     {% style %}
+      @font-face {
+        font-family: 'Beatrice';
+        src: url("{{ 'BeatriceDeck-Light.ttf' | asset_url }}") format('truetype');
+        font-weight: 300;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: 'Beatrice';
+        src: url("{{ 'BeatriceDeck-Medium.ttf' | asset_url }}") format('truetype');
+        font-weight: 400 500;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: 'Beatrice';
+        src: url("{{ 'BeatriceDeck-Bold.ttf' | asset_url }}") format('truetype');
+        font-weight: 600 700;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: 'Cambon';
+        src: url("{{ 'Cambon-Light.woff2' | asset_url }}") format('woff2');
+        font-weight: 300;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: 'Cambon';
+        src: url("{{ 'Cambon-Regular.woff2' | asset_url }}") format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: 'Cambon';
+        src: url("{{ 'Cambon-Medium.woff2' | asset_url }}") format('woff2');
+        font-weight: 500;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: 'Cambon';
+        src: url("{{ 'Cambon-SemiBold.woff2' | asset_url }}") format('woff2');
+        font-weight: 600;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: 'Cambon';
+        src: url("{{ 'Cambon-Bold.woff2' | asset_url }}") format('woff2');
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+      }
+
       {{ settings.type_body_font | font_face: font_display: 'swap' }}
       {{ body_font_bold | font_face: font_display: 'swap' }}
       {{ body_font_italic | font_face: font_display: 'swap' }}
@@ -124,14 +188,29 @@
       }
 
       :root {
-        --font-body-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
-        --font-body-style: {{ settings.type_body_font.style }};
-        --font-body-weight: {{ settings.type_body_font.weight }};
-        --font-body-weight-bold: {{ settings.type_body_font.weight | plus: 300 | at_most: 1000 }};
+        --font-display-family: 'Beatrice', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-serif-family: 'Cambon', Georgia, serif;
+        --font-body-family: var(--font-serif-family);
+        --font-body-style: normal;
+        --font-body-weight: 300;
+        --font-body-weight-bold: 600;
 
-        --font-heading-family: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
-        --font-heading-style: {{ settings.type_header_font.style }};
-        --font-heading-weight: {{ settings.type_header_font.weight }};
+        --font-heading-family: var(--font-display-family);
+        --font-heading-style: normal;
+        --font-heading-weight: 700;
+
+        --color-brand-teal: #1f727c;
+        --color-brand-coral: #ff8674;
+        --color-brand-cream: #faf0db;
+        --color-brand-cream-light: #fcf7ed;
+        --color-brand-teal-light: #b5e9e8;
+        --color-brand-green-light: #d1e5c8;
+        --color-brand-green: #a3cc91;
+        --color-brand-grey-900: #292929;
+        --color-brand-grey-line: #d7d7d7;
+        --color-brand-text-light: #939090;
+        --color-brand-black: #000000;
+        --color-brand-white: #ffffff;
 
         --font-body-scale: {{ settings.body_scale | divided_by: 100.0 }};
         --font-heading-scale: {{ settings.heading_scale | times: 1.0 | divided_by: settings.body_scale }};
@@ -313,6 +392,8 @@
         onload="this.media='all'"
       >
     {%- endif -%}
+
+    {{ 'theme-custom.css' | asset_url | stylesheet_tag }}
 
     <script>
       if (Shopify.designMode) {

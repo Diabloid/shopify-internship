@@ -141,10 +141,17 @@
           {%- endif -%}
         {%- endunless -%}
         {%- if search.results_count == 0 and search.filters == empty -%}
-          <p role="status">{{ 'templates.search.no_results' | t: terms: search.terms }}</p>
+          <p class="predictive-search__error-msg template-search__error-msg" role="status">
+            Sorry, nothing found for {{ search.terms | escape }}
+          </p>
         {%- endif -%}
       {%- endif -%}
     </div>
+    {%- if search.performed and search.results_count == 0 and search.filters == empty -%}
+      <div class="template-search__popular page-width">
+        {%- render 'search-popular-products' -%}
+      </div>
+    {%- endif -%}
     {%- if search.performed -%}
       {%- if section.settings.enable_sorting
         and section.settings.filter_type == 'vertical'
